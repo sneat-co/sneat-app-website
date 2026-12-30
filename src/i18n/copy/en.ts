@@ -7,7 +7,7 @@
  * inline in pages/index.astro — and had no other home — is written out below.
  *
  * The rules that shaped every string here, because they erode one edit at a
- * time (full versions in data/extensions.ts and the vision doc):
+ * time (more in data/extensions.ts):
  *
  *  - Sell the scene, never the feature. If a line would fit on a competitor's
  *    feature grid, it is wrong.
