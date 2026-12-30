@@ -7,32 +7,66 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
+  # Pushes to main run one at a time, in order, so an older commit never deploys
+  # over a newer one. A newer push replaces a waiting one; see BASE below.
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The required check. It always reports, so no path filters on the workflow: a
+  # change to Markdown notes passes without a build.
   ci-ok:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      site: ${{ steps.changes.outputs.site }}
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+        with:
+          fetch-depth: 0
+      - id: changes
+        name: Does this change the site?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            # HEAD is the merge into the base branch.
+            base=HEAD^1
+          else
+            # The last push that passed and, if it had to, deployed. Comparing
+            # with the previous commit would miss a site change whose own run
+            # was replaced or failed. No answer means: build.
+            base=$(gh run list --workflow ci.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // ""' || true)
+          fi
+          site=$(scripts/site-changed.sh "$base")
+          echo "Site changed since ${base:-unknown}: $site"
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+      - if: steps.changes.outputs.site != 'false'
+        uses: actions/setup-node@v7
         with:
           node-version: '26'
-      - run: npm install --global pnpm@11.20.0
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-      - run: pnpm build
-      - run: pnpm seo
-      - run: pnpm smoke:local
+      - if: steps.changes.outputs.site != 'false'
+        run: npm install --global pnpm@11.20.0
+      - if: steps.changes.outputs.site != 'false'
+        run: pnpm install --frozen-lockfile
+      - if: steps.changes.outputs.site != 'false'
+        run: pnpm test
+      - if: steps.changes.outputs.site != 'false'
+        run: pnpm build
+      - if: steps.changes.outputs.site != 'false'
+        run: pnpm seo
+      - if: steps.changes.outputs.site != 'false'
+        run: pnpm smoke:local
 
   deploy:
     needs: ci-ok
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && needs.ci-ok.outputs.site != 'false'
     uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@main
     with:
       working-directory: "."

@@ -15,7 +15,7 @@ pnpm seo      # descriptions, canonicals and sitemap of the built pages
 pnpm og       # redraw the share cards in public/og/, then commit them
 ```
 
-CI builds and tests every pull request. A push to `main` also deploys, then checks the live site.
+CI builds and tests every pull request. A push to `main` also deploys, then checks the live site. Changes that only touch Markdown notes, like this file, skip both; Markdown under `src/` is a page and does not.
 
 ## Where things are
 
