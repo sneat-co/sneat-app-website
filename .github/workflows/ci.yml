@@ -29,3 +29,17 @@ jobs:
       - run: pnpm build
       - run: pnpm seo
       - run: pnpm smoke:local
+
+  deploy:
+    needs: ci-ok
+    if: github.event_name == 'push'
+    uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@main
+    with:
+      working-directory: "."
+      pnpm-version: "11.20.0"
+      build-command: pnpm build
+      # A deploy takes a moment to reach every Cloudflare location: try twice.
+      smoke-command: sleep 10; node scripts/post-deploy-smoke.mjs || { sleep 30; node scripts/post-deploy-smoke.mjs; }
+      cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -141,7 +141,7 @@ export interface Copy {
     cta: string;
     /** The price line under the CTA: trial, then the plans. Keep it exact. */
     ctaNote: string;
-    /** Under the hero: the people in the illustrations are invented (vision §3.7). */
+    /** Under the hero: the people in the illustrations are invented. */
     picturesNote: string;
     /** Hero nudge for the lifetime deal, linked to it on the pricing page. No live count: nothing tracks it. */
     lifetimeNote: string;

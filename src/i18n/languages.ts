@@ -5,11 +5,8 @@
  * og:locale, hreflang alternates) and every page that needs to build a
  * cross-locale URL. Add a locale here once and those surfaces follow.
  *
- * Routing is static (no Worker script): a locale's pages are served as plain
- * assets because a path with a file is always served as itself; only paths
- * without a file fall back to the Angular app shell (not_found_handling
- * "single-page-application"). So a new locale needs no router edit — but a miss
- * under /{code}/* gets the app shell, not a localized 404.
+ * A locale's pages are plain files, so a new locale needs no routing change. A
+ * miss under /{code}/ gets that locale's own 404 page (scripts/localize-404.mjs).
  * scripts/post-deploy-smoke.mjs checks every locale here after deploy.
  *
  * Why labels and not flag emoji
@@ -55,7 +52,7 @@ export interface Lang {
   ogLocale: string;
   /**
    * Which script this locale's prose is set in. Drives ONE thing: whether
-   * BaseLayout emits the Lora @font-face, since the display font (Newsreader)
+   * BaseLayout emits the Lora @font-face, since the display font (Young Serif)
    * has no Cyrillic and Lora is only there to fill that gap.
    *
    * It has to be per-locale rather than page-wide, because every page carries

@@ -149,7 +149,7 @@ const xDefault = new URL(localeHref(DEFAULT_LOCALE, route), Astro.site).toString
     <meta property="og:image:alt" content={title} />
     <meta property="og:locale" content={lang.ogLocale} />
     {
-      langs
+      localized && langs
         .filter((l) => l.code !== locale)
         .map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)
     }
@@ -170,7 +170,7 @@ const xDefault = new URL(localeHref(DEFAULT_LOCALE, route), Astro.site).toString
       )
     }
 
-    <GoogleAnalytics id={SITE.gaId} privacyHref="/en/privacy/" />
+    <GoogleAnalytics id={SITE.gaId} privacyHref={localeHref(locale, '/privacy/')} />
   </head>
   <body>
     <a class="visually-hidden" href="#main">{copy.a11y.skipToContent}</a>

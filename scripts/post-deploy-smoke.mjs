@@ -249,7 +249,9 @@ for (const [path, target] of [
 // Never redirect to another site through an old app address.
 {
   const { res } = await get('/pwa//example.com', 'manual');
-  const to = new URL(res.headers.get('location') ?? '/', base);
+  const location = res.headers.get('location');
+  const to = new URL(location ?? '/', base);
+  check(res.status === 301 && location, `/pwa//example.com → ${res.status}, want 301`);
   check(['sneat.app', new URL(base).hostname].includes(to.hostname), `/pwa//example.com leaves the site for ${to}`);
 }
 
