@@ -32,3 +32,4 @@ CI builds and tests every pull request. A push to `main` also deploys, then chec
 - **Sell the moment, not the feature.** If a line would fit on any competitor's feature list, rewrite it.
 - **Change both languages together.**
 - **Pages live under `/en/` and `/ru/`.** An unprefixed address may belong to the app. One that starts like an app address, as `/chatgpt` does with `/chat`, needs its own route in `wrangler.jsonc`.
+- **Check redirects on Cloudflare, not only locally.** `wrangler dev` tries wildcard rules in file order; Cloudflare does not. After changing `public/_redirects`, run `pnpm build`, then `pnpm exec wrangler versions upload`, and point `node scripts/post-deploy-smoke.mjs <preview address> --website-only` at the preview it prints. Visitors never see a preview.
