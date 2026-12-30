@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // This Worker is the sneat.app website. The app is a separate Worker: its zone
+  // routes (/login*, /spaces*, ...) run before the custom domain below, so every
+  // address without such a route arrives here.
+  "name": "sneat-app",
+  "compatibility_date": "2026-06-23",
+  "workers_dev": true,
+  // Assets only, no Worker script: requests are free and never rate-limited.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+  "routes": [
+    { "pattern": "sneat.app", "custom_domain": true },
+    { "pattern": "www.sneat.app", "custom_domain": true },
+    // The app owns /chat*, which would swallow this page. The longer route wins.
+    { "pattern": "sneat.app/chatgpt*", "zone_name": "sneat.app" },
+  ],
+}

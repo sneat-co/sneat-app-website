@@ -1,0 +1,142 @@
+---
+// Google Analytics 4 with Consent Mode v2, geo-gated for the EU/EEA + UK.
+//
+// - GA fires immediately worldwide. In the EEA/UK, analytics storage defaults to
+//   "denied" (cookieless pings only) until the visitor accepts the banner — the
+//   region default is resolved by Google via the `region` parameter.
+// - The banner is shown ONLY to EEA/UK visitors, decided client-side from
+//   Cloudflare's /cdn-cgi/trace (free on any CF-proxied domain; no Worker change).
+// - Google Signals + ad personalization are disabled, so the data is never used
+//   for advertising (backs the banner's "never for ads / not sold" promise; also
+//   flip GA Admin > Data Sharing Settings off for the property).
+// - The visitor's choice is persisted in localStorage.
+//
+// Drop <GoogleAnalytics id="G-XXXXXXXX" privacyHref="/privacy/" /> into a <head>.
+// privacyHref is optional — omit it on sites without a privacy page.
+interface Props {
+  /** GA4 Measurement ID, e.g. "G-XXXXXXXX". */
+  id: string;
+  /** Optional privacy-page URL; when set, a "Privacy" link shows in the banner. */
+  privacyHref?: string;
+}
+const { id, privacyHref = "" } = Astro.props;
+---
+<script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${id}`}></script>
+<script is:inline define:vars={{ GA_ID: id, PRIVACY_HREF: privacyHref }}>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag("js", new Date());
+
+  // EU/EEA + UK: deny analytics storage until consent; granted everywhere else.
+  var GATED = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB"];
+  gtag("consent", "default", { analytics_storage: "granted" });
+  gtag("consent", "default", { analytics_storage: "denied", region: GATED, wait_for_update: 500 });
+
+  // Measure only: no Google Signals, no ad personalization -> never used for ads.
+  gtag("config", GA_ID, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
+
+  try {
+    if (localStorage.getItem("ga-consent") === "granted") {
+      gtag("consent", "update", { analytics_storage: "granted" });
+    }
+  } catch (e) {}
+
+  function gaSetConsent(v) {
+    try { localStorage.setItem("ga-consent", v); } catch (e) {}
+    gtag("consent", "update", { analytics_storage: v });
+    var b = document.getElementById("ga-consent-banner");
+    if (b) b.remove();
+  }
+
+  function gaShowBanner() {
+    if (document.getElementById("ga-consent-banner")) return;
+    var wrap = document.createElement("div");
+    wrap.id = "ga-consent-banner";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-label", "Cookie consent");
+    var privacy = PRIVACY_HREF
+      ? '<a class="ga-consent-privacy" href="' + PRIVACY_HREF + '">Privacy</a>'
+      : "";
+    wrap.innerHTML =
+      "<p>Please accept cookies to help us understand our usage metrics. " +
+      "We use them only to measure traffic — never for ads or sold to anyone. " +
+      "Analytics stays off until you accept.</p>" +
+      '<div class="ga-consent-actions">' +
+      privacy +
+      '<button type="button" id="ga-decline">Decline</button>' +
+      '<button type="button" id="ga-accept">Accept</button>' +
+      "</div>";
+    document.body.appendChild(wrap);
+    document.getElementById("ga-accept").addEventListener("click", function () { gaSetConsent("granted"); });
+    document.getElementById("ga-decline").addEventListener("click", function () { gaSetConsent("denied"); });
+  }
+
+  // Show the banner only to EEA/UK visitors who have not chosen yet.
+  (function () {
+    try { if (localStorage.getItem("ga-consent")) return; } catch (e) {}
+    fetch("/cdn-cgi/trace").then(function (r) { return r.text(); }).then(function (t) {
+      var m = /(?:^|\n)loc=([A-Z]{2})/.exec(t);
+      if (m && GATED.indexOf(m[1]) !== -1) gaShowBanner();
+    }).catch(function () {});
+  })();
+</script>
+<style is:inline>
+  /* Contrast with the page in both themes: an ink card on the
+     light theme, a near-white card on the dark one. Accept is the site's rose
+     button with a slow "invite" ring; it stops on hover/focus and for reduced motion.
+     Colours are local tokens, so the dark theme only swaps tokens. */
+  #ga-consent-banner {
+    --ga-bg: #1f2333; --ga-fg: #f3eef8; --ga-link: #f7a3b2;
+    --ga-btn-line: rgba(243, 238, 248, .45); --ga-btn-line-hover: rgba(243, 238, 248, .8);
+    --ga-shadow: 0 18px 50px rgba(31, 35, 51, .35), 0 2px 6px rgba(31, 35, 51, .2);
+    position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 2147483647;
+    max-width: 520px; margin: 0 auto; background: var(--ga-bg); color: var(--ga-fg);
+    border: 1px solid var(--ga-bg); border-radius: 16px; padding: 1.1rem 1.2rem;
+    box-shadow: var(--ga-shadow);
+    font-family: inherit; font-size: 14px; line-height: 1.5;
+    animation: ga-in .35s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  #ga-consent-banner p { margin: 0 0 .8rem; color: inherit; }
+  #ga-consent-banner .ga-consent-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; align-items: center; }
+  #ga-consent-banner .ga-consent-privacy { margin-right: auto; color: var(--ga-link); font-size: 13px; }
+  #ga-consent-banner .ga-consent-privacy:focus-visible { outline: 2px solid var(--ga-link); outline-offset: 2px; border-radius: 2px; }
+  #ga-consent-banner button {
+    cursor: pointer; border-radius: 999px; padding: .5rem 1.1rem; font: inherit; font-weight: 600;
+    border: 1px solid var(--ga-btn-line); background: transparent; color: var(--ga-fg);
+  }
+  #ga-consent-banner button:hover { border-color: var(--ga-btn-line-hover); }
+  #ga-consent-banner button:focus-visible { outline: 2px solid var(--ga-link); outline-offset: 2px; }
+  #ga-consent-banner button#ga-accept {
+    background: #c8405a; border-color: #c8405a; color: #fff;
+    animation: ga-invite 2.6s ease-out 1.2s infinite;
+    transition: transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  #ga-consent-banner button#ga-accept:hover,
+  #ga-consent-banner button#ga-accept:focus-visible { animation: none; background: #a8314a; border-color: #a8314a; transform: translateY(-1px); }
+  @keyframes ga-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes ga-invite {
+    0% { box-shadow: 0 0 0 0 rgba(200, 64, 90, .55); transform: scale(1); }
+    12% { transform: scale(1.04); }
+    24% { transform: scale(1); }
+    70%, 100% { box-shadow: 0 0 0 12px rgba(200, 64, 90, 0); transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #ga-consent-banner, #ga-consent-banner button#ga-accept { animation: none; }
+  }
+  /* Dark theme: the card flips to near-white so it never sinks into the page. */
+  html[data-theme='dark'] #ga-consent-banner {
+    --ga-bg: #fbf8ff; --ga-fg: #1f2333; --ga-link: #a8314a;
+    --ga-btn-line: #8e899c; --ga-btn-line-hover: #545a6e;
+    --ga-shadow: 0 18px 50px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme='light']) #ga-consent-banner {
+      --ga-bg: #fbf8ff; --ga-fg: #1f2333; --ga-link: #a8314a;
+      --ga-btn-line: #8e899c; --ga-btn-line-hover: #545a6e;
+      --ga-shadow: 0 18px 50px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08);
+    }
+  }
+</style>

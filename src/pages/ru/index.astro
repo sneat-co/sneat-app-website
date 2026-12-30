@@ -1,0 +1,37 @@
+---
+/**
+ * sneat.app homepage, Russian.
+ *
+ * Served as a static asset: a path with a file is served as itself, so /ru/*
+ * is landing space. A miss under /ru/ is the Russian 404, not the app shell.
+ *
+ * Words: ../../i18n/copy/ru.ts. Layout: ../../components/Home.astro (shared).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Home from '../../components/Home.astro';
+import { SITE } from '../../config';
+import { offersLd } from '../../data/pricing';
+import { getCopy } from '../../i18n/copy';
+
+const copy = getCopy('ru');
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: SITE.name,
+  applicationCategory: 'LifestyleApplication',
+  operatingSystem: 'Web',
+  url: `${SITE.url}/ru/`,
+  description: copy.site.description,
+  offers: offersLd(new URL('/ru/pricing/', SITE.url).href, [
+    copy.pricingPage.plans[0].name,
+    copy.pricingPage.plans[1].name,
+    copy.pricingPage.lifetime.name,
+  ]),
+  inLanguage: 'ru',
+};
+---
+
+<BaseLayout locale="ru" jsonld={jsonld}>
+  <Home locale="ru" />
+</BaseLayout>

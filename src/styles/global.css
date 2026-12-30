@@ -1,0 +1,799 @@
+/*
+ * Sneat App — the whole design system. Single stylesheet, plain CSS, no
+ * Tailwind (consistent with the other Sneat sites).
+ *
+ * Register: warm, domestic, unhurried. Photography leads; type is bookish;
+ * geometry is soft. Nothing here should feel like software. Tokens live in
+ * tokens.css — that file is the single source of colour and type.
+ */
+
+:root {
+  /* Semantic aliases over the brand tokens. Components use these, so a
+     re-skin touches tokens.css only. */
+  --color-bg: var(--sa-canvas);
+  --color-bg-2: var(--sa-canvas-2);
+  --color-bg-3: var(--sa-canvas-3);
+  --color-surface: var(--sa-surface);
+  --color-border: var(--sa-border);
+  --color-text: var(--sa-ink);
+  --color-text-muted: var(--sa-ink-soft);
+  --color-text-faint: var(--sa-ink-faint);
+  --color-accent: var(--sa-terracotta);
+  --color-accent-strong: var(--sa-terracotta-deep);
+  --color-accent-soft: var(--sa-terracotta-soft);
+  --color-danger: var(--sa-danger);
+
+  --font-display: var(--sa-font-display);
+  --font-body: var(--sa-font-body);
+  --radius: var(--sa-radius);
+  --shadow: var(--sa-shadow);
+  --ease: var(--sa-ease);
+
+  --container: min(1140px, calc(100vw - 40px));
+  --container-narrow: min(720px, calc(100vw - 40px));
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-6: 6rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Astro's <Image> emits intrinsic width/height attributes. Any rule that sets
+   only `width` will stretch the image unless height is freed — so free it
+   globally rather than rediscovering this per component. */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Sticky nav must not cover the anchor it just scrolled to. */
+  scroll-padding-top: 84px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────────── */
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--space-2);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.3rem, 5.4vw, 3.9rem);
+}
+h2 {
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+}
+h3 {
+  font-size: 1.24rem;
+}
+
+p {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--color-accent-strong);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+strong {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Skip link — reveal on focus. */
+.visually-hidden:focus-visible {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  width: auto;
+  height: auto;
+  clip: auto;
+  clip-path: none;
+  z-index: 100;
+  background: var(--color-surface);
+  padding: 0.6rem 1rem;
+  border-radius: var(--sa-radius-sm);
+  box-shadow: var(--shadow);
+}
+
+/* ── Layout ───────────────────────────────────────────────────────────────── */
+
+.container {
+  width: var(--container);
+  margin-inline: auto;
+}
+.container-narrow {
+  width: var(--container-narrow);
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--space-6);
+}
+.section-tint {
+  background: var(--color-bg-2);
+}
+.section-dark {
+  background: var(--sa-band-bg);
+  color: var(--sa-band-ink);
+}
+.section-dark h1,
+.section-dark h2,
+.section-dark h3 {
+  color: var(--sa-band-ink);
+}
+.section-dark p {
+  color: var(--sa-band-soft);
+}
+.section-dark a:not(.btn) {
+  color: var(--sa-band-accent);
+}
+
+.section-head {
+  max-width: 60ch;
+  margin-bottom: var(--space-4);
+}
+.section-head.center {
+  margin-inline: auto;
+  text-align: center;
+}
+.section-head p {
+  font-size: 1.1rem;
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--color-accent-strong);
+  margin: 0 0 0.6rem;
+}
+.section-dark .eyebrow {
+  color: var(--sa-band-accent);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-3);
+}
+@media (min-width: 720px) {
+  .grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.98rem;
+  padding: 0.8rem 1.5rem;
+  border-radius: var(--sa-radius-pill);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    transform 0.18s var(--ease),
+    box-shadow 0.18s var(--ease),
+    background 0.18s var(--ease);
+}
+.btn:hover {
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--sa-on-accent);
+}
+.btn-primary:hover {
+  background: var(--color-accent-strong);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+.btn-ghost:hover {
+  background: var(--color-surface);
+}
+
+/* ── Status pills ─────────────────────────────────────────────────────────── */
+/* These are a trust device, not decoration. Never restyle one to look better
+   than the truth it carries. */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 0.28rem 0.7rem;
+  border-radius: var(--sa-radius-pill);
+  white-space: nowrap;
+}
+.pill-live {
+  background: var(--sa-live-bg);
+  color: var(--sa-live-ink);
+}
+.pill-building {
+  background: var(--sa-building-bg);
+  color: var(--sa-building-ink);
+}
+.pill-planned {
+  background: var(--sa-planned-bg);
+  color: var(--sa-planned-ink);
+}
+
+/* ── Nav ──────────────────────────────────────────────────────────────────── */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+}
+.site-header .bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 68px;
+}
+.brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+.brand:hover {
+  text-decoration: none;
+}
+.brand .tld {
+  color: var(--color-text-faint);
+}
+.brand img {
+  margin-right: 10px;
+  vertical-align: -6px;
+}
+.site-header nav {
+  margin-left: auto;
+}
+.site-header nav ul {
+  display: flex;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-header nav a {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+.site-header nav a:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+@media (max-width: 940px) {
+  .site-header nav {
+    display: none;
+  }
+  .site-header .bar {
+    justify-content: space-between;
+  }
+}
+
+/* ── Page hero ────────────────────────────────────────────────────────────── */
+/* Text beside the page's picture, as on sneat.family. No text over photos and no dark scrims, so it reads the
+   same in light and dark. Stacks on phones with the picture first. */
+
+.photo-hero {
+  padding-block: clamp(32px, 6vw, 72px) clamp(40px, 6vw, 80px);
+}
+.ph-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+}
+.ph-art {
+  margin: 0;
+  border-radius: var(--sa-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--sa-shadow);
+  background: var(--sa-canvas-2);
+}
+.ph-art img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+@media (max-width: 900px) {
+  .ph-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ph-art {
+    order: -1;
+  }
+}
+.photo-hero h1 {
+  font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+  line-height: 1.06;
+}
+.page-hero h1 {
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+}
+.photo-hero .lede {
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  max-width: 52ch;
+  color: var(--color-text-muted);
+}
+.photo-hero .tagline {
+  font-weight: 600;
+  color: var(--color-accent-strong);
+  margin: 0 0 var(--space-1);
+}
+.hero-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+.hero-micro {
+  margin: var(--space-3) 0 0;
+  font-size: 0.9rem;
+  color: var(--color-text-faint);
+}
+/* Lifetime deal: a link right under the price line, so it reads as part of it. */
+.hero-micro.hero-ltd {
+  margin-top: var(--space-1);
+  font-weight: 600;
+}
+.hero-micro.hero-ltd a {
+  color: var(--color-accent-strong);
+}
+/* "The people in these pictures are made up" — a footnote to the line above. */
+.hero-micro.hero-madeup {
+  margin-top: var(--space-1);
+  font-size: 0.82rem;
+}
+.page-hero .breadcrumb {
+  color: var(--color-text-faint);
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  box-shadow: var(--sa-shadow-sm);
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+a.card:hover {
+  text-decoration: none;
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-bottom: 0.6rem;
+}
+.card-emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+/* The human name leads; the product name is the surname. */
+.card h3 {
+  margin: 0 0 0.15rem;
+}
+.card .surname {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: none;
+  color: var(--color-text-faint);
+  margin: 0 0 0.6rem;
+}
+.card .lead {
+  font-size: 0.95rem;
+  margin: 0;
+  flex: 1;
+}
+.card-photo {
+  width: calc(100% + var(--space-3) * 2);
+  margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1) var(--space-3);
+  height: 168px;
+  object-fit: cover;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* ── The spine (Calendar + Contacts) ──────────────────────────────────────── */
+/* Rendered deliberately unlike .card: these two are not tiles among equals. */
+
+.spine {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+@media (min-width: 800px) {
+  .spine {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* The two centrepiece cards: picture on top, words below, on a surface — no
+   text over the picture, so they read the same in light and dark. */
+.spine-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--sa-radius-lg);
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+.spine-card .spine-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.spine-card > :not(.spine-art):not(.spine-badge) {
+  margin-inline: var(--space-4);
+}
+.spine-card > :last-child {
+  margin-bottom: var(--space-4);
+}
+.spine-card:hover {
+  text-decoration: none;
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+.spine-card .card-emoji {
+  font-size: 2.2rem;
+  margin-top: var(--space-3);
+}
+.spine-card h3 {
+  font-size: 1.6rem;
+  margin: 0.4rem 0 0.15rem;
+}
+.spine-card p {
+  color: var(--color-text-muted);
+}
+.spine-card .surname {
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+.spine-badge {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--sa-on-accent);
+  background: var(--sa-terracotta);
+  border-radius: var(--sa-radius-pill);
+  padding: 0.3rem 0.8rem;
+}
+
+/* Everything-hangs-off-this rail under the spine. */
+.rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: var(--space-3);
+}
+.rail-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--sa-radius-pill);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.rail-chip:hover {
+  text-decoration: none;
+  border-color: var(--color-accent);
+}
+
+/* ── Scenes (without → with) ──────────────────────────────────────────────── */
+
+.scene-emoji {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+.scene .scene-set {
+  font-size: 1rem;
+  color: var(--color-text);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+.ba {
+  display: grid;
+  gap: var(--space-2);
+}
+@media (min-width: 700px) {
+  .ba {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  /* On the homepage the scene text is a column beside its picture: stack. */
+  .scene .ba {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ba-side {
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}
+.ba-without {
+  background: var(--color-bg-2);
+}
+.ba-with {
+  background: color-mix(in srgb, var(--sa-live-bg) 45%, var(--sa-canvas));
+}
+.ba-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  margin: 0 0 0.5rem;
+  color: var(--color-text-faint);
+}
+.ba-with .ba-label {
+  color: var(--sa-live-ink);
+}
+.ba-side p {
+  margin: 0;
+  font-size: 0.96rem;
+}
+.ba-with p {
+  color: var(--color-text);
+}
+
+/* ── Connections ──────────────────────────────────────────────────────────── */
+/* A connection is a moment where one thing quietly did another's job — never a
+   dependency arrow. The `because` line is the whole point; keep it prominent. */
+
+.connections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.connection {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  align-items: start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--sa-honey);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}
+.connection-emoji {
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+.connection-name {
+  font-weight: 700;
+  color: var(--color-text);
+  font-size: 0.95rem;
+  margin: 0 0 0.3rem;
+}
+.connection-name .surname {
+  font-weight: 600;
+  color: var(--color-text-faint);
+  font-size: 0.8rem;
+}
+.connection-because {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-text);
+}
+.connection-note {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin: var(--space-2) 0 0;
+}
+
+/* ── CTA band ─────────────────────────────────────────────────────────────── */
+/* The closing band, as on sneat.family: tinted, centred, no photo. */
+
+.cta-band {
+  text-align: center;
+  padding-block: var(--space-6);
+  background: var(--sa-band-bg);
+}
+.cta-band h2 {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+}
+.cta-band p {
+  color: var(--color-text-muted);
+  max-width: 46ch;
+  margin-inline: auto;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────────── */
+
+.site-footer {
+  background: var(--sa-band-bg);
+  /* The CTA band above is the same colour: a hairline keeps them apart. */
+  border-top: 1px solid var(--sa-band-line);
+  color: var(--sa-band-soft);
+  padding-block: var(--space-5) var(--space-3);
+}
+.footer-grid {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+@media (min-width: 780px) {
+  .footer-grid {
+    grid-template-columns: 1.4fr repeat(3, 1fr);
+  }
+}
+.site-footer .brand,
+.site-footer h4 {
+  color: var(--sa-band-ink);
+}
+.site-footer h4 {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  margin-bottom: 0.8rem;
+}
+.site-footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.site-footer a {
+  color: var(--sa-band-soft);
+  font-size: 0.92rem;
+}
+.site-footer a:hover {
+  color: var(--sa-band-ink);
+}
+.footer-blurb {
+  font-size: 0.92rem;
+  color: var(--sa-band-faint);
+  max-width: 34ch;
+}
+.footer-bottom {
+  border-top: 1px solid var(--sa-band-line);
+  padding-top: var(--space-3);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--sa-band-faint);
+}
+
+/* ── Prose (privacy, 404) ─────────────────────────────────────────────────── */
+
+.prose {
+  max-width: 68ch;
+}
+.prose h2 {
+  font-size: 1.5rem;
+  margin-top: var(--space-4);
+}
+.prose h3 {
+  margin-top: var(--space-3);
+}
+.prose ul {
+  color: var(--color-text-muted);
+  padding-left: 1.2rem;
+}
+.prose li {
+  margin-bottom: 0.4rem;
+}
+
+/* ── Motion ───────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .btn:hover,
+  a.card:hover {
+    transform: none;
+  }
+}

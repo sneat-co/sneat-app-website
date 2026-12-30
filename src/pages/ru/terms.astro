@@ -1,0 +1,16 @@
+---
+/**
+ * Terms, Russian. Structure + words: ../../components/Terms.astro and
+ * ../../i18n/copy/ru.ts (termsPage) — including the CLAIMS DISCIPLINE rules,
+ * which apply to every language.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Terms from '../../components/Terms.astro';
+import { getCopy } from '../../i18n/copy';
+
+const c = getCopy('ru').termsPage;
+---
+
+<BaseLayout locale="ru" title={c.seoTitle} description={c.seoDescription}>
+  <Terms locale="ru" />
+</BaseLayout>

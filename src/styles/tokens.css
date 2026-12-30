@@ -1,0 +1,143 @@
+/*
+ * Sneat App design tokens — the same system as sneat.family.
+ *
+ * White pages, ink, a sunset-rose accent, soft lilac bands, Young Serif +
+ * Instrument Sans, light by default and dark from the device setting or the
+ * header theme button (html[data-theme]). No dark grounds in the light theme.
+ *
+ * The --sa-* names are kept so every component keeps working; only values
+ * changed. "Band" tokens are the tinted sections that used to be cocoa.
+ *
+ * Contrast (WCAG AA), light / dark:
+ *   --sa-ink-soft on --sa-canvas-2 ...... 6.6:1 / 8.9:1
+ *   --sa-ink-faint on --sa-canvas-2 ..... 5.6:1 / 5.6:1
+ *   --sa-terracotta-deep (links) on canvas 6.3:1 / 8.6:1
+ *   --sa-on-accent on --sa-terracotta ... 5.1:1 / 7.4:1  (primary buttons)
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Ink */
+  --sa-ink: #1f2333;
+  --sa-ink-soft: #545a6e;
+  --sa-ink-faint: #5d6377;
+
+  /* Pages and surfaces */
+  --sa-canvas: #ffffff;
+  --sa-canvas-2: #f6f2fa; /* lilac band */
+  --sa-canvas-3: #ece5f3;
+  --sa-surface: #ffffff;
+  --sa-border: #d9d2e4;
+
+  /* Accent — the sneat.family rose. Names are historical (it was terracotta). */
+  --sa-terracotta: #c8405a; /* primary buttons */
+  --sa-terracotta-deep: #a8314a; /* hover, links */
+  --sa-terracotta-soft: #f8dde3; /* tints */
+  --sa-on-accent: #ffffff;
+  /* Decorative accent (rules, borders). Never body text. */
+  --sa-honey: #c8405a;
+  --sa-honey-soft: #f8dde3;
+
+  /* Tinted bands (formerly cocoa) and their text. */
+  --sa-band-bg: var(--sa-canvas-2);
+  --sa-band-ink: var(--sa-ink);
+  --sa-band-soft: var(--sa-ink-soft);
+  --sa-band-faint: var(--sa-ink-faint);
+  --sa-band-accent: var(--sa-terracotta-deep);
+  --sa-band-line: var(--sa-border);
+
+  /* Code blocks stay dark in both themes. */
+  --sa-code-bg: #241e2f;
+  --sa-code-ink: #f3eef8;
+
+  /* Status pills — honest module status. Never repurpose these for decoration:
+     a reader learns to trust them only if they always mean the same thing. */
+  --sa-live-bg: #d7ecd9;
+  --sa-live-ink: #24603a;
+  --sa-building-bg: #fbe8c4;
+  --sa-building-ink: #7a5210;
+  --sa-planned-bg: var(--sa-canvas-3);
+  --sa-planned-ink: var(--sa-ink-soft);
+
+  --sa-danger: #b3341f;
+
+  /* Type — Young Serif + Instrument Sans, as on sneat.family. Neither ships
+     Cyrillic, so each has a Cyrillic face BEHIND it, and font fallback is per
+     glyph: Lora (declared Cyrillic-only in BaseLayout, on Cyrillic pages only)
+     draws Russian headings, Nunito Sans draws Russian body text. Order matters:
+     both fallbacks also ship Latin, so putting them first would restyle the
+     English site. Young Serif has a single weight (400), so headings are 400. */
+  --sa-font-display: 'Young Serif', 'Lora Variable', 'Lora', Georgia, serif;
+  --sa-font-body:
+    'Instrument Sans Variable', 'Nunito Sans Variable', ui-sans-serif,
+    system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Geometry */
+  --sa-radius-sm: 10px;
+  --sa-radius: 18px;
+  --sa-radius-lg: 24px;
+  --sa-radius-pill: 999px;
+  --sa-shadow-sm: 0 2px 8px rgba(31, 35, 51, 0.07);
+  --sa-shadow: 0 24px 60px -18px rgba(31, 35, 51, 0.22);
+  --sa-shadow-lg: 0 24px 60px rgba(31, 35, 51, 0.16);
+  --sa-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Dark: from the device setting unless the reader chose light, or when they
+   chose dark. Both selectors carry the same values. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --sa-ink: #f3eef8;
+    --sa-ink-soft: #c3bad0;
+    --sa-ink-faint: #a69db4;
+    --sa-canvas: #17131f;
+    --sa-canvas-2: #201a2b;
+    --sa-canvas-3: #2b2338;
+    --sa-surface: #221c2d;
+    --sa-border: #3a3149;
+    --sa-terracotta: #f07b8f;
+    --sa-terracotta-deep: #f7a3b2;
+    --sa-terracotta-soft: #4a2530;
+    --sa-on-accent: #2a0f17;
+    --sa-honey: #f07b8f;
+    --sa-honey-soft: #4a2530;
+    --sa-live-bg: #1f3a28;
+    --sa-live-ink: #a6dcb0;
+    --sa-building-bg: #3d2f12;
+    --sa-building-ink: #f0c87a;
+    --sa-danger: #ff8a73;
+    --sa-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --sa-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.6);
+    --sa-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+}
+:root[data-theme='dark'] {
+  --sa-ink: #f3eef8;
+  --sa-ink-soft: #c3bad0;
+  --sa-ink-faint: #a69db4;
+  --sa-canvas: #17131f;
+  --sa-canvas-2: #201a2b;
+  --sa-canvas-3: #2b2338;
+  --sa-surface: #221c2d;
+  --sa-border: #3a3149;
+  --sa-terracotta: #f07b8f;
+  --sa-terracotta-deep: #f7a3b2;
+  --sa-terracotta-soft: #4a2530;
+  --sa-on-accent: #2a0f17;
+  --sa-honey: #f07b8f;
+  --sa-honey-soft: #4a2530;
+  --sa-live-bg: #1f3a28;
+  --sa-live-ink: #a6dcb0;
+  --sa-building-bg: #3d2f12;
+  --sa-building-ink: #f0c87a;
+  --sa-danger: #ff8a73;
+  --sa-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --sa-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.6);
+  --sa-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

@@ -1,0 +1,16 @@
+---
+/**
+ * 404, Russian. scripts/localize-404.mjs moves it to dist/ru/404.html so a
+ * miss under /ru/ is served this page (nearest 404.html) with HTTP 404. See
+ * ../../components/NotFound.astro.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NotFound from '../../components/NotFound.astro';
+import { getCopy } from '../../i18n/copy';
+
+const c = getCopy('ru').notFound;
+---
+
+<BaseLayout locale="ru" title={c.seoTitle} description={c.seoDescription} noindex>
+  <NotFound locale="ru" />
+</BaseLayout>

@@ -1,0 +1,212 @@
+---
+/**
+ * Privacy, written as a deal rather than a disclosure. Structure only; words
+ * come from i18n/copy/<locale>.ts.
+ *
+ * The framing rule: ordinary people don't want to read
+ * legal text — they want to understand **what they're committing to**. So this
+ * page leads with the commitment and answers the questions people actually
+ * have, in the words they'd actually use, instead of listing what we collect
+ * under headings nobody scans.
+ *
+ * CLAIMS DISCIPLINE — everything here must be true and checkable, IN EVERY
+ * LANGUAGE. A translation is a fresh chance to promise something we don't do:
+ *  - The analytics answer describes what src/components/GoogleAnalytics.astro
+ *    actually does (consent denied by default in EEA/UK, Google Signals and ad
+ *    personalisation off). If that component changes, change every locale.
+ *  - Describe security only in terms the service can prove today.
+ *  - Do NOT promise a future legal notice with a date we haven't committed to.
+ */
+import PhotoHero from './PhotoHero.astro';
+
+import { localeHref, type LangCode } from '../i18n/languages';
+import { getCopy } from '../i18n/copy';
+import heroPhoto from '../assets/illustrations/app-privacy.webp';
+
+interface Props {
+  locale: LangCode;
+}
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+const c = copy.privacyPage;
+---
+
+<PhotoHero compact photo={{ src: heroPhoto, alt: c.heroAlt }}>
+  <p class="breadcrumb">
+    <a href={localeHref(locale, '/')}>{copy.breadcrumbHome}</a> / {c.breadcrumb}
+  </p>
+  <h1>{c.title}</h1>
+  <p class="lede">{c.lede}</p>
+</PhotoHero>
+
+{/* The promises, before any explanation. */}
+<section class="section">
+  <div class="container">
+    <div class="section-head center">
+      <p class="eyebrow">{c.short.eyebrow}</p>
+      <h2>{c.short.title}</h2>
+      <p>{c.short.lead}</p>
+    </div>
+
+    <div class="grid grid-2 promises">
+      {
+        c.promises.map((p) => (
+          <div class="card">
+            <span class="card-emoji" aria-hidden="true">
+              {p.emoji}
+            </span>
+            <h3>{p.title}</h3>
+            <p class="lead">{p.text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+{/* The deal, stated as an exchange. */}
+<section class="section section-dark">
+  <div class="container container-narrow">
+    <div class="section-head">
+      <p class="eyebrow">{c.exchange.eyebrow}</p>
+      <h2>{c.exchange.title}</h2>
+      <p>{c.exchange.lead}</p>
+    </div>
+
+    <div class="deal">
+      <div class="deal-side">
+        <h3>{c.exchange.giveHeading}</h3>
+        <ul>{c.exchange.give.map((i) => <li>{i}</li>)}</ul>
+        <p class="deal-note">{c.exchange.giveNote}</p>
+      </div>
+      <div class="deal-side">
+        <h3>{c.exchange.getHeading}</h3>
+        <ul>{c.exchange.get.map((i) => <li>{i}</li>)}</ul>
+        <p class="deal-note">{c.exchange.getNote}</p>
+      </div>
+    </div>
+
+    <p class="never">
+      <strong>{c.exchange.neverLabel}</strong> {c.exchange.never}
+    </p>
+  </div>
+</section>
+
+{/* The fears, as questions, in the reader's own words. */}
+<section class="section">
+  <div class="container container-narrow">
+    <div class="section-head">
+      <p class="eyebrow">{c.answers.eyebrow}</p>
+      <h2>{c.answers.title}</h2>
+      <p>{c.answers.lead}</p>
+    </div>
+
+    <dl class="qa">
+      {
+        c.questions.map((item) => (
+          <div class="qa-item">
+            <dt>{item.q}</dt>
+            <dd>{item.a}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+{/* Honest footer. */}
+<section class="section section-tint">
+  <div class="container container-narrow">
+    <div class="prose">
+      <h2>{c.account.title}</h2>
+      <p set:html={c.account.bodyHtml} />
+
+      <h2>{c.contact.title}</h2>
+      <p set:html={c.contact.bodyHtml} />
+
+      <p class="fineprint">{c.fineprint}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .promises {
+    max-width: 980px;
+    margin-inline: auto;
+  }
+
+  /* The exchange */
+  .deal {
+    display: grid;
+    gap: var(--space-3);
+  }
+  @media (min-width: 760px) {
+    .deal {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .deal-side {
+    background: color-mix(in srgb, var(--sa-band-ink) 7%, transparent);
+    border-radius: var(--sa-radius-lg);
+    padding: var(--space-3);
+  }
+  .deal-side h3 {
+    font-size: 1.15rem;
+    margin-bottom: var(--space-2);
+  }
+  .deal-side ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--sa-band-ink);
+  }
+  .deal-side li {
+    margin-bottom: 0.45rem;
+  }
+  .deal-note {
+    margin: var(--space-2) 0 0;
+    font-size: 0.88rem;
+    color: var(--sa-band-faint);
+  }
+  .never {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-3);
+    border: 1px dashed var(--sa-band-line);
+    border-radius: var(--radius);
+    font-size: 0.98rem;
+    color: var(--sa-band-ink);
+  }
+  .never strong {
+    color: var(--sa-band-accent);
+  }
+
+  /* Q&A — the questions do the work, so they get display type. */
+  .qa {
+    margin: 0;
+  }
+  .qa-item {
+    border-top: 1px solid var(--color-border);
+    padding-block: var(--space-3);
+  }
+  .qa-item:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+  .qa dt {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+  .qa dd {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .fineprint {
+    font-size: 0.88rem;
+    color: var(--color-text-faint);
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-3);
+    margin-top: var(--space-4);
+  }
+</style>
