@@ -1,0 +1,15 @@
+---
+/**
+ * Pricing, Russian. Structure: ../../components/Pricing.astro;
+ * words: ../../i18n/copy/ru.ts (pricingPage); figures: ../../data/pricing.ts.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Pricing from '../../components/Pricing.astro';
+import { getCopy } from '../../i18n/copy';
+
+const c = getCopy('ru').pricingPage;
+---
+
+<BaseLayout locale="ru" title={c.seoTitle} description={c.seoDescription}>
+  <Pricing locale="ru" />
+</BaseLayout>

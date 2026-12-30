@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ChatGPTGuide from '../../components/ChatGPTGuide.astro';
+import { chatGPT } from '../../i18n/copy/chatgpt';
+const t = chatGPT.ru;
+---
+<BaseLayout locale="ru" title={t.title} description={t.preview}>
+  <ChatGPTGuide locale="ru" />
+</BaseLayout>

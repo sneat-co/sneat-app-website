@@ -1,0 +1,134 @@
+---
+/**
+ * The extensions index — the graph, navigable. Structure only; every word comes
+ * from i18n/copy/<locale>.ts.
+ *
+ * Lives under /{locale}/* because that prefix is reserved landing space on the
+ * shared origin with the root-mounted Angular SPA (routing: public/_redirects).
+ */
+import { Image } from 'astro:assets';
+
+import PhotoHero from './PhotoHero.astro';
+import CtaBand from './CtaBand.astro';
+import StatusPill from './StatusPill.astro';
+
+import { foundational, everyday, counts } from '../data/extensions';
+import { localeHref, type LangCode } from '../i18n/languages';
+import { getCopy } from '../i18n/copy';
+import indexPhoto from '../assets/photos/ext-index.jpg';
+
+interface Props {
+  locale: LangCode;
+}
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+const c = copy.extIndex;
+---
+
+<PhotoHero compact photo={{ src: indexPhoto, alt: c.heroAlt }}>
+  <p class="breadcrumb">
+    <a href={localeHref(locale, '/')}>{copy.breadcrumbHome}</a> / {c.breadcrumb}
+  </p>
+  <h1>{c.title(counts.total)}</h1>
+  <p class="lede">{c.lede}</p>
+</PhotoHero>
+
+{/* The spine — never rendered as two more tiles in a grid of equals. */}
+<section class="section">
+  <div class="container">
+    <div class="section-head center">
+      <p class="eyebrow">{c.spine.eyebrow}</p>
+      <h2>{c.spine.title}</h2>
+      <p set:html={c.spine.leadHtml} />
+    </div>
+
+    <div class="spine">
+      {
+        foundational.map((e) => {
+          const m = copy.modules[e.id];
+          return (
+            <a class="spine-card" href={localeHref(locale, `/extensions/${e.slug}/`)}>
+              <Image
+                class="bg"
+                src={e.photo.src}
+                alt={m.photoAlt}
+                widths={[480, 900]}
+                sizes="(min-width: 800px) 50vw, 100vw"
+                loading="lazy"
+              />
+              <span class="spine-badge">{copy.spine.badge}</span>
+              <span class="card-emoji" aria-hidden="true">
+                {e.emoji}
+              </span>
+              <h3>{m.plain}</h3>
+              <p class="surname">{m.name}</p>
+              <p>{m.lead}</p>
+              <p class="spine-foot">
+                <StatusPill status={e.status} label={copy.statusLabel[e.status]} />
+              </p>
+            </a>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+{/* Everything else. */}
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head center">
+      <p class="eyebrow">{c.rest.eyebrow}</p>
+      <h2>{c.rest.title(everyday.length)}</h2>
+      <p>{c.rest.lead}</p>
+    </div>
+
+    <div class="grid grid-3">
+      {
+        everyday.map((e) => {
+          const m = copy.modules[e.id];
+          return (
+            <a class="card" href={localeHref(locale, `/extensions/${e.slug}/`)}>
+              <Image
+                class="card-photo"
+                src={e.photo.src}
+                alt={m.photoAlt}
+                widths={[320, 640]}
+                sizes="(min-width: 720px) 32vw, 100vw"
+                loading="lazy"
+              />
+              <div class="card-top">
+                <span class="card-emoji" aria-hidden="true">
+                  {e.emoji}
+                </span>
+                <StatusPill status={e.status} label={copy.statusLabel[e.status]} />
+              </div>
+              <h3>{m.plain}</h3>
+              <p class="surname">{m.name}</p>
+              <p class="lead">{m.lead}</p>
+            </a>
+          );
+        })
+      }
+    </div>
+
+    <p class="honest">
+      {c.honest(counts.live, counts.total)}{' '}
+      <a href={`${localeHref(locale, '/')}#status`}>{c.honestLink}</a>
+    </p>
+  </div>
+</section>
+
+<CtaBand copy={copy} />
+
+<style>
+  .spine-foot {
+    margin: var(--space-2) 0 0;
+  }
+  .honest {
+    text-align: center;
+    max-width: 60ch;
+    margin: var(--space-4) auto 0;
+    font-size: 0.94rem;
+  }
+</style>

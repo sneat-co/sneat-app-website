@@ -1,0 +1,20 @@
+---
+/**
+ * A trust device, not decoration. It must always tell the truth about whether
+ * a visitor can actually open this thing today — see the STATUS_NOTE in
+ * data/extensions.ts before changing anything here.
+ *
+ * `label` is passed in rather than looked up, so the pill can be localised.
+ * It falls back to the English STATUS_LABEL for callers that predate the copy
+ * layer (the extension detail pages), which keeps those working untouched.
+ */
+import { STATUS_LABEL, type ExtensionStatus } from '../data/extensions';
+
+interface Props {
+  status: ExtensionStatus;
+  label?: string;
+}
+const { status, label } = Astro.props;
+---
+
+<span class={`pill pill-${status}`}>{label ?? STATUS_LABEL[status]}</span>

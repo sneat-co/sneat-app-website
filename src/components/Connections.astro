@@ -1,0 +1,76 @@
+---
+/**
+ * "What it's connected to."
+ *
+ * The `because` line is the entire point — it is what a user would feel, not
+ * what depends on what. Never render this as a dependency diagram, and never
+ * expand it to show every connection: Calendar touches everything, which is
+ * exactly why showing all of them would say nothing.
+ *
+ * The honest note is load-bearing. Most of this wiring is designed rather than
+ * shipped (see the STATUS_NOTE in data/extensions.ts), and this section would
+ * otherwise imply it already works. It must survive translation.
+ *
+ * Takes the owner's id, not its prose: WHICH modules connect is structural and
+ * lives in data/extensions.ts, while every word rendered here comes from the
+ * copy layer for the current locale.
+ */
+import { byId } from '../data/extensions';
+import { localeHref, type LangCode } from '../i18n/languages';
+import type { Copy } from '../i18n/copy';
+import StatusPill from './StatusPill.astro';
+
+interface Props {
+  /** Extension.id of the module whose page this is. */
+  ownerId: string;
+  locale: LangCode;
+  copy: Copy;
+}
+const { ownerId, locale, copy } = Astro.props;
+
+const owner = byId(ownerId)!;
+const c = copy.extDetail.connections;
+const ownerCopy = copy.modules[ownerId];
+---
+
+<div class="section-head">
+  <p class="eyebrow">{c.eyebrow}</p>
+  {/* Built per locale: English lowercases the name mid-sentence, Russian can't.
+      See extDetail.connections.title in i18n/copy/types.ts. */}
+  <h2>{c.title(ownerCopy.plain)}</h2>
+  <p>{c.lead}</p>
+</div>
+
+<ul class="connections">
+  {
+    owner.connections.map((conn) => {
+      const other = byId(conn.id);
+      if (!other) return null;
+      const otherCopy = copy.modules[conn.id];
+      return (
+        <li class="connection">
+          <span class="connection-emoji" aria-hidden="true">
+            {other.emoji}
+          </span>
+          <div>
+            <p class="connection-name">
+              <a href={localeHref(locale, `/extensions/${other.slug}/`)}>
+                {otherCopy.plain}
+              </a>{' '}
+              <span class="surname">{otherCopy.name}</span>{' '}
+              <StatusPill
+                status={other.status}
+                label={copy.statusLabel[other.status]}
+              />
+            </p>
+            <p class="connection-because">{ownerCopy.connections[conn.id]}</p>
+          </div>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<p class="connection-note">
+  {c.note} <a href={`${localeHref(locale, '/')}#status`}>{c.noteLink}</a>
+</p>

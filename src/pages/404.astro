@@ -1,0 +1,15 @@
+---
+/**
+ * 404, English (dist/404.html). not_found_handling "404-page" serves this for
+ * a miss that has no nearer 404.html. See ../components/NotFound.astro.
+ */
+import BaseLayout from '..//layouts/BaseLayout.astro';
+import NotFound from '..//components/NotFound.astro';
+import { getCopy } from '..//i18n/copy';
+
+const c = getCopy('en').notFound;
+---
+
+<BaseLayout locale="en" title={c.seoTitle} description={c.seoDescription} noindex>
+  <NotFound locale="en" />
+</BaseLayout>

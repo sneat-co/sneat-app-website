@@ -1,0 +1,193 @@
+---
+/**
+ * Header: wordmark · nav · language · CTA.
+ *
+ * The language switcher sits immediately BEFORE the CTA, not after it. The
+ * rightmost slot is the strongest one in a header and it belongs to "Open the
+ * app"; a utility control doesn't outrank the primary action. It also lives
+ * OUTSIDE <nav> deliberately — global.css hides .site-header nav entirely below
+ * 940px and there's no mobile menu, so anything inside it is desktop-only.
+ */
+import { SITE } from '../config';
+import { localeHref, type LangCode } from '../i18n/languages';
+import type { Copy } from '../i18n/copy';
+import LangSwitcher from './LangSwitcher.astro';
+
+interface Props {
+  locale: LangCode;
+  /** Locale-independent route, so the switcher stays on this page. */
+  route: string;
+  copy: Copy;
+}
+const { locale, route, copy } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a href={localeHref(locale, '/')} class="brand" aria-label={copy.a11y.brandHome}>
+      <img src="/img/sneat-mark.svg" width="28" height="28" alt="" />{SITE.brand}<span class="tld">.app</span>
+    </a>
+
+    <nav aria-label={copy.a11y.primaryNav}>
+      <ul>
+        {copy.nav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <LangSwitcher locale={locale} route={route} label={copy.langLabel} />
+
+    <button class="theme-toggle" type="button" aria-label={copy.a11y.theme.auto} title={copy.a11y.theme.auto}
+      data-label-auto={copy.a11y.theme.auto} data-label-light={copy.a11y.theme.light} data-label-dark={copy.a11y.theme.dark}>
+      <svg data-icon="auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      <svg data-icon="light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg data-icon="dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="currentColor"/></svg>
+    </button>
+
+    {/* Both forms are in the DOM and swapped by media query. display:none also
+        removes the hidden one from the accessibility tree, so only one is ever
+        announced — no aria-hidden needed. */}
+    <a href={SITE.appUrl} class="btn btn-primary nav-cta">
+      <span class="nav-cta__full">{copy.site.navCta}</span>
+      <span class="nav-cta__short">{copy.site.navCtaShort}</span>
+    </a>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    // Auto (device setting) -> Light -> Dark -> Auto. The choice is kept in
+    // localStorage and applied in <head> by BaseLayout before first paint.
+    var KEY = 'sa-theme', order = ['auto', 'light', 'dark'];
+    var btn = document.querySelector('.theme-toggle');
+    if (!btn) return;
+    var root = document.documentElement;
+    function current() { return root.dataset.theme || 'auto'; }
+    function sync() { var l = btn.getAttribute('data-label-' + current()); btn.setAttribute('aria-label', l); btn.title = l; }
+    function apply(t) { if (t === 'light' || t === 'dark') root.dataset.theme = t; else delete root.dataset.theme; sync(); }
+    function set(t) {
+      apply(t);
+      try { if (t === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, t); } catch (e) {}
+    }
+    sync();
+    // Keep other open tabs and back/forward-cache restores in step.
+    window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) apply(e.newValue); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { try { apply(localStorage.getItem(KEY)); } catch (x) {} } });
+    btn.addEventListener('click', function () { set(order[(order.indexOf(current()) + 1) % order.length]); });
+  })();
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+  .theme-toggle:hover {
+    background: var(--color-bg-2);
+  }
+  .theme-toggle svg {
+    width: 18px;
+    height: 18px;
+  }
+  .theme-toggle [data-icon] {
+    display: none;
+  }
+  :global(:root:not([data-theme])) .theme-toggle [data-icon='auto'],
+  :global(:root[data-theme='light']) .theme-toggle [data-icon='light'],
+  :global(:root[data-theme='dark']) .theme-toggle [data-icon='dark'] {
+    display: block;
+  }
+
+  .nav-cta {
+    padding: 0.55rem 1.2rem;
+    font-size: 0.9rem;
+    /* The CTA must never be the thing that shrinks: at ~360px the wordmark and
+       the switcher both hold their size, so without this the button is what
+       collapses. */
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* nav carries margin-left:auto (global.css) to push everything right. Once
+     it's display:none below 940px that push disappears and the switcher + CTA
+     collapse back against the wordmark — so the switcher has to take the job
+     over. */
+  @media (max-width: 940px) {
+    .site-header .bar > :global(.lang) {
+      margin-left: auto;
+    }
+  }
+
+  .nav-cta__short {
+    display: none;
+  }
+  /* Without JS the button can't switch anything: the device setting applies. */
+  @media (scripting: none) {
+    .theme-toggle {
+      display: none;
+    }
+  }
+
+  /* Below 430px the header is brand + switcher + CTA with no slack left. Tighten
+     the gap and swap the CTA to its short form — measured, not guessed: the long
+     Russian CTA pushed the header to 371px inside a 320px viewport. */
+  @media (max-width: 430px) {
+    .site-header .brand img {
+      margin-right: 6px;
+      width: 22px;
+      height: 22px;
+    }
+    .site-header .bar {
+      gap: 0.35rem;
+      /* 12px side margins instead of 20px: the Russian header needs the room at 320px. */
+      width: calc(100% - 24px);
+      /* The language list anchors to the bar's right edge here, not to its
+         button: the button sits too far left for a 12rem list at 320px. */
+      position: relative;
+    }
+    .site-header .bar > :global(.lang) {
+      position: static;
+    }
+    .nav-cta {
+      padding: 0.5rem 0.7rem;
+      font-size: 0.82rem;
+    }
+    .nav-cta__full {
+      display: none;
+    }
+    .nav-cta__short {
+      display: inline;
+    }
+    /* With the theme button the header ran 7px over at 320px: narrow the two
+       utility buttons, never the CTA. The theme button draws at 38px but keeps
+       a 44px-tall hit area; the language button only loses side padding. */
+    .theme-toggle {
+      position: relative;
+      width: 38px;
+      height: 38px;
+    }
+    .theme-toggle::before {
+      content: '';
+      position: absolute;
+      inset: -3px -2px;
+    }
+    .site-header .bar > :global(.lang) :global(.lang-trigger) {
+      padding: 0 7px;
+      gap: 3px;
+    }
+  }
+  /* No room for the mark beside the Russian button at 320px. */
+  @media (max-width: 370px) {
+    .site-header .brand img {
+      display: none;
+    }
+  }
+</style>

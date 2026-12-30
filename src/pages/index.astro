@@ -1,0 +1,40 @@
+---
+/**
+ * sneat.app homepage, English — the canonical front door.
+ *
+ * English is the default locale and owns the bare root, so this page is `/`
+ * and not `/en/`; `/en/` 301s here (public/_redirects). Every other page, English
+ * included, keeps its locale prefix — see localeHref() in ../i18n/languages.ts
+ * for why that asymmetry is load-bearing rather than untidy.
+ *
+ * The page itself is ../components/Home.astro; the words are in
+ * ../i18n/copy/en.ts. Adding a locale copies this file, never the layout.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Home from '../components/Home.astro';
+import { SITE } from '../config';
+import { offersLd } from '../data/pricing';
+import { getCopy } from '../i18n/copy';
+
+const copy = getCopy('en');
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: SITE.name,
+  applicationCategory: 'LifestyleApplication',
+  operatingSystem: 'Web',
+  url: SITE.url,
+  description: copy.site.description,
+  offers: offersLd(new URL('/en/pricing/', SITE.url).href, [
+    copy.pricingPage.plans[0].name,
+    copy.pricingPage.plans[1].name,
+    copy.pricingPage.lifetime.name,
+  ]),
+  inLanguage: 'en',
+};
+---
+
+<BaseLayout locale="en" jsonld={jsonld}>
+  <Home locale="en" />
+</BaseLayout>

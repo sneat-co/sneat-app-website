@@ -1,0 +1,21 @@
+# Sneat App
+
+Sneat App helps people keep the small facts of everyday life together. The public website and official CLI installation resources are listed below.
+
+## CLI installation
+
+- Human-readable install page: https://sneat.app/en/install/
+- Official AI-agent instructions: https://sneat.app/en/agent-instructions/install/
+- macOS/Linux installer: https://sneat.ai/install/get-cli (or https://sneat.app/install.sh)
+- Windows PowerShell installer: https://sneat.ai/install/get-cli.ps1 (or https://sneat.app/install.ps1)
+- Official releases and checksums: https://github.com/sneat-co/sneat-cli/releases
+
+The direct installers do not require Go. They select a published release asset and verify its SHA-256 checksum before replacing the `sneat` executable.
+
+## Discovery
+
+- Technology, English: https://sneat.app/en/about/tech-stack/
+- Технологии, русский: https://sneat.app/ru/about/tech-stack/
+
+- Sitemap: https://sneat.app/sitemap-index.xml
+- Robots: https://sneat.app/robots.txt

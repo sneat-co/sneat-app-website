@@ -1,0 +1,201 @@
+---
+/**
+ * One module page, for any locale. Structure only; words come from
+ * i18n/copy/<locale>.ts.
+ *
+ * A visitor here already chose to look, so this page may be warmer and more
+ * confident than the homepage. It may not be less honest: the status pill and
+ * the connection note stay, in every language.
+ */
+import PhotoHero from './PhotoHero.astro';
+import CtaBand from './CtaBand.astro';
+import Connections from './Connections.astro';
+import StatusPill from './StatusPill.astro';
+
+import { extensions, counts, type Extension } from '../data/extensions';
+import { localeHref, type LangCode } from '../i18n/languages';
+import { getCopy } from '../i18n/copy';
+
+interface Props {
+  locale: LangCode;
+  ext: Extension;
+}
+const { locale, ext } = Astro.props;
+const copy = getCopy(locale);
+const c = copy.extDetail;
+const m = copy.modules[ext.id];
+
+const others = extensions.filter(
+  (e) => e.id !== ext.id && !ext.connections.some((cn) => cn.id === e.id),
+);
+---
+
+<PhotoHero compact photo={{ src: ext.photo.src, alt: m.photoAlt }}>
+  <p class="breadcrumb">
+    <a href={localeHref(locale, '/')}>{copy.breadcrumbHome}</a> /{' '}
+    <a href={localeHref(locale, '/extensions/')}>{c.breadcrumbInside}</a>
+  </p>
+  <h1>{ext.emoji} {m.plain}</h1>
+  <p class="hero-surname">
+    {m.name}
+    {ext.foundational && <span class="spine-flag">{c.spineFlag}</span>}
+  </p>
+  <p class="lede">{m.lead}</p>
+  <p class="hero-status">
+    <StatusPill status={ext.status} label={copy.statusLabel[ext.status]} />
+  </p>
+</PhotoHero>
+
+{/* The problem, in the reader's own words. */}
+<section class="section">
+  <div class="container container-narrow">
+    <p class="eyebrow">{c.whyEyebrow}</p>
+    <p class="problem">{m.problem}</p>
+  </div>
+</section>
+
+{/* Scenes. */}
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head center">
+      <p class="eyebrow">{c.howEyebrow}</p>
+      <h2>{c.howTitle}</h2>
+    </div>
+
+    <div class="scenes">
+      {
+        m.stories.map((story, i) => (
+          <article class="scene">
+            <span class="scene-emoji" aria-hidden="true">
+              {ext.stories[i].emoji}
+            </span>
+            <h3>{story.title}</h3>
+            <p class="scene-set">{story.scene}</p>
+            <div class="ba">
+              <div class="ba-side ba-without">
+                <p class="ba-label">{copy.scenes.todayLabel}</p>
+                <p>{story.without}</p>
+              </div>
+              <div class="ba-side ba-with">
+                <p class="ba-label">{copy.scenes.withLabel}</p>
+                <p>{story.with}</p>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+{/* Connections — the point of the whole site. */}
+<section class="section">
+  <div class="container container-narrow">
+    <Connections ownerId={ext.id} locale={locale} copy={copy} />
+  </div>
+</section>
+
+{/* What stops happening. */}
+<section class="section section-dark">
+  <div class="container container-narrow">
+    <p class="eyebrow">{c.saves.eyebrow}</p>
+    <h2>{c.saves.title}</h2>
+    <ul class="saves">
+      <li>
+        <span aria-hidden="true">⏳</span>
+        <span>{m.saves.time}.</span>
+      </li>
+      {
+        m.saves.money && (
+          <li>
+            <span aria-hidden="true">💷</span>
+            <span>{m.saves.money}</span>
+          </li>
+        )
+      }
+    </ul>
+    <p class="saves-note">{c.saves.note}</p>
+  </div>
+</section>
+
+{/* The rest. */}
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head center">
+      <p class="eyebrow">{c.rest.eyebrow}</p>
+      <h2>{c.rest.title}</h2>
+    </div>
+    <div class="rail">
+      {
+        others.map((e) => (
+          <a class="rail-chip" href={localeHref(locale, `/extensions/${e.slug}/`)}>
+            <span aria-hidden="true">{e.emoji}</span> {copy.modules[e.id].plain}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<CtaBand
+  copy={copy}
+  heading={c.cta.heading(m.plain, ext.status)}
+  text={c.cta.text(ext.status, counts.live, counts.total)}
+/>
+
+<style>
+  .hero-surname {
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: none;
+    color: var(--sa-band-accent);
+    margin: 0 0 var(--space-2);
+  }
+  .spine-flag {
+    color: var(--sa-band-faint);
+  }
+  .hero-status {
+    margin: var(--space-3) 0 0;
+  }
+
+  .problem {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+
+  .scenes {
+    display: grid;
+    gap: var(--space-3);
+  }
+  @media (min-width: 960px) {
+    .scenes:has(> :nth-child(2)) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .saves {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .saves li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.8rem;
+    align-items: baseline;
+    font-size: 1.1rem;
+    color: var(--sa-band-ink);
+    background: color-mix(in srgb, var(--sa-band-ink) 6%, transparent);
+    border-radius: var(--radius);
+    padding: var(--space-3);
+  }
+  .saves-note {
+    margin-top: var(--space-3);
+    font-size: 0.86rem;
+  }
+</style>

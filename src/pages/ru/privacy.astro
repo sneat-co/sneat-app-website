@@ -1,0 +1,16 @@
+---
+/**
+ * Privacy, Russian. Structure + words: ../../components/Privacy.astro and
+ * ../../i18n/copy/ru.ts — including the CLAIMS DISCIPLINE rules, which apply
+ * to every language.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Privacy from '../../components/Privacy.astro';
+import { getCopy } from '../../i18n/copy';
+
+const c = getCopy('ru').privacyPage;
+---
+
+<BaseLayout locale="ru" title={c.seoTitle} description={c.seoDescription}>
+  <Privacy locale="ru" />
+</BaseLayout>

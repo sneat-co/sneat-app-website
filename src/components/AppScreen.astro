@@ -1,0 +1,106 @@
+---
+/**
+ * A simplified Sneat App phone screen drawn in HTML, laid over the blank
+ * (chroma-key) phone a person holds in a homepage scene illustration. Drawn
+ * rather than screenshotted so the words stay crisp, translatable and readable
+ * by screen readers; labelled as simplified on the page. Words come from copy.screens and must describe only
+ * what a live module does.
+ *
+ * Sizes use container units (cqw) of the figure it sits in, so the screen
+ * scales with the picture. The screen is an app UI, so it keeps its own light
+ * colours in both site themes, as a real phone would.
+ */
+import type { Copy } from '../i18n/copy';
+
+interface Props {
+  kind: 'week' | 'assets';
+  copy: Copy;
+}
+const { kind, copy } = Astro.props;
+const week = copy.screens.week;
+const assets = copy.screens.assets;
+const dots = ['#4cc9f0', '#f9c74f', '#43aa8b'];
+---
+
+<div class={`scr scr-${kind}`}>
+  {
+    kind === 'week' && (
+      <>
+        <p class="scr-bar">{week.bar}</p>
+        <ul class="scr-list">
+          {week.items.map((i, n) => (
+            <li style={`--c:${dots[n % dots.length]}`}>
+              <b>{i.when}</b> <span>{i.what}</span> <i>{i.who}</i>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+  {
+    kind === 'assets' && (
+      <>
+        <p class="scr-bar">{assets.bar}</p>
+        <ul class="scr-list">
+          {assets.items.map((i, n) => (
+            <li style={`--c:${dots[n % dots.length]}`}>
+              <span>{i.name}</span> <i>{i.kind}</i>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .scr {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #fbfaff;
+    color: #1f2333;
+    font-family: 'Instrument Sans Variable', 'Nunito Sans Variable', system-ui, sans-serif;
+    font-size: 1.02cqw;
+    line-height: 1.2;
+    padding: 2.2cqw 1cqw 0.8cqw;
+    text-align: left;
+  }
+  .scr p,
+  .scr ul {
+    margin: 0;
+    color: inherit;
+  }
+  .scr-bar {
+    font-weight: 650;
+    font-size: 1.3cqw;
+    padding-bottom: 0.7cqw;
+  }
+  .scr-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5cqw;
+  }
+  .scr-list li {
+    display: grid;
+    background: #fff;
+    border-radius: 0.8cqw;
+    padding: 0.45cqw 0.7cqw 0.45cqw 0.9cqw;
+    border-left: 0.45cqw solid var(--c);
+    box-shadow: 0 0.1cqw 0.4cqw rgba(31, 35, 51, 0.1);
+  }
+  .scr-list b {
+    font-size: 0.85cqw;
+    color: #5d6377;
+    font-weight: 600;
+  }
+  .scr-list span {
+    font-weight: 600;
+  }
+  .scr-list i {
+    font-style: normal;
+    font-size: 0.85cqw;
+    color: #545a6e;
+  }
+</style>

@@ -1,0 +1,31 @@
+# sneat.app website routing, on Cloudflare static assets with no Worker script.
+#
+# A path with a file gets that file; any other path is the nearest 404.html.
+# App addresses (/login, /spaces, ...) never arrive here: zone routes send them
+# to the app's own Worker first. /__/* (sign-in) has its own Worker too.
+#
+# Rules are first-match and run before files, so never add a splat that could
+# shadow a page.
+
+# The home page has one public address: /
+/landing        /                                     301
+/en             /                                     301
+/en/            /                                     301
+# Old app addresses.
+/pwa            /                                     301
+# A full address: a bare /:splat could leave the site for /pwa//other.example.
+/pwa/*          https://sneat.app/:splat              301
+# Unprefixed pages go to the English copy.
+/privacy        /en/privacy/                          301
+/privacy/       /en/privacy/                          301
+/terms          /en/terms/                            301
+/terms/         /en/terms/                            301
+/chatgpt        /en/chatgpt/                          301
+/chatgpt/       /en/chatgpt/                          301
+/install        /en/install/                          301
+/install/       /en/install/                          301
+# CLI installers moved to sneat.ai.
+/install.sh            https://sneat.ai/install/get-cli      301
+/install/get-cli       https://sneat.ai/install/get-cli      301
+/install.ps1           https://sneat.ai/install/get-cli.ps1  301
+/install/get-cli.ps1   https://sneat.ai/install/get-cli.ps1  301

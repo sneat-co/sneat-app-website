@@ -1,0 +1,148 @@
+---
+import { localeHref, type LangCode } from '../i18n/languages';
+import { getCopy } from '../i18n/copy';
+
+interface Props {
+  locale: LangCode;
+  compact?: boolean;
+}
+
+const { locale, compact = false } = Astro.props;
+const suffix = compact ? 'home' : 'page';
+const c = getCopy(locale).cliInstall;
+const aiPrompt = `Install and set up the Sneat App CLI on this machine.\n\nFollow the official instructions:\nhttps://sneat.app/en/agent-instructions/install/`;
+const unixCommand = `(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://sneat.ai/install/get-cli -o "$p" && sh "$p")`;
+const windowsCommand = `$p=Join-Path $env:TEMP ("sneat-"+[guid]::NewGuid()+".ps1"); try { irm https://sneat.ai/install/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }`;
+const homebrewCommand = 'brew install --cask sneat-co/tap/sneat';
+---
+
+<section class:list={['section', { 'section-tint': compact }]} id={compact ? 'install-cli' : undefined}>
+  <div class="container cli-container">
+    <div class="section-head center">
+      <p class="eyebrow">{c.eyebrow}</p>
+      <h2>{c.title}</h2>
+      <p>{c.lead}</p>
+    </div>
+
+    <div class="install-grid">
+      <article class="install-card install-card-agent">
+        <div class="card-heading">
+          <div>
+            <h3>{c.agentTitle}</h3>
+            <p>{c.agentLead}</p>
+          </div>
+          <button type="button" class="copy-button" data-copy-target={`cli-agent-${suffix}`} data-copy-label={c.copy} data-copied-label={c.copied}>{c.copy}</button>
+        </div>
+        <pre id={`cli-agent-${suffix}`}><code>{aiPrompt}</code></pre>
+        <a class="text-link" href="/en/agent-instructions/install/">{c.agentInstructions}</a>
+      </article>
+
+      <article class="install-card">
+        <div class="card-heading">
+          <h3>{c.unixTitle}</h3>
+          <button type="button" class="copy-button" data-copy-target={`cli-unix-${suffix}`} data-copy-label={c.copy} data-copied-label={c.copied}>{c.copy}</button>
+        </div>
+        <pre id={`cli-unix-${suffix}`}><code>{unixCommand}</code></pre>
+      </article>
+
+      <article class="install-card">
+        <div class="card-heading">
+          <h3>{c.windowsTitle}</h3>
+          <button type="button" class="copy-button" data-copy-target={`cli-windows-${suffix}`} data-copy-label={c.copy} data-copied-label={c.copied}>{c.copy}</button>
+        </div>
+        <pre id={`cli-windows-${suffix}`}><code>{windowsCommand}</code></pre>
+      </article>
+
+      {!compact && (
+        <article class="install-card">
+          <div class="card-heading">
+            <div>
+              <h3>{c.homebrewTitle}</h3>
+              <p>{c.homebrewLead}</p>
+            </div>
+            <button type="button" class="copy-button" data-copy-target={`cli-homebrew-${suffix}`} data-copy-label={c.copy} data-copied-label={c.copied}>{c.copy}</button>
+          </div>
+          <pre id={`cli-homebrew-${suffix}`}><code>{homebrewCommand}</code></pre>
+        </article>
+      )}
+    </div>
+
+    <p class="trust-note">
+      {c.trustBefore}<a href="/install/get-cli">{c.trustScripts} /install/get-cli</a> (<a href="/install.sh">install.sh</a>) / <a href="/install/get-cli.ps1">get-cli.ps1</a> (<a href="/install.ps1">install.ps1</a>){c.trustBetween}<a href="https://github.com/sneat-co/sneat-cli/releases">{c.trustReleases}</a>{c.trustAfter}
+    </p>
+    {compact && <p class="details-link"><a class="btn btn-ghost" href={localeHref(locale, '/install/')}>{c.details}</a></p>}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const target = document.getElementById(button.dataset.copyTarget ?? '');
+      const value = target?.textContent ?? '';
+      if (!value) return;
+      await navigator.clipboard.writeText(value);
+      button.textContent = button.dataset.copiedLabel ?? 'Copied';
+      window.setTimeout(() => {
+        button.textContent = button.dataset.copyLabel ?? 'Copy';
+      }, 1600);
+    });
+  });
+</script>
+
+<style>
+  .cli-container { max-width: 1040px; }
+  .install-grid { display: grid; gap: var(--space-3); }
+  @media (min-width: 820px) {
+    .install-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .install-card-agent { grid-column: 1 / -1; }
+  }
+  .install-card {
+    min-width: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--sa-radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--sa-shadow-sm);
+  }
+  .install-card-agent { border-color: var(--color-accent); }
+  .card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .card-heading h3 { margin-bottom: 0.35rem; }
+  .card-heading p { margin-bottom: var(--space-2); }
+  pre {
+    overflow-x: auto;
+    margin: var(--space-2) 0;
+    padding: var(--space-2);
+    border-radius: var(--sa-radius-sm);
+    background: var(--sa-code-bg);
+    color: var(--sa-code-ink);
+    font: 0.82rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .copy-button {
+    flex: 0 0 auto;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .copy-button:hover { border-color: var(--color-accent); }
+  .text-link { font-weight: 800; }
+  .trust-note {
+    max-width: 76ch;
+    margin: var(--space-3) auto 0;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+  .details-link { margin: var(--space-3) 0 0; text-align: center; }
+</style>

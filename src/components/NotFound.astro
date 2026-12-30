@@ -1,0 +1,62 @@
+---
+/**
+ * Reserved-path 404 body, for any locale.
+ *
+ * Rendered by the per-locale 404 pages (dist/404.html, dist/ru/404.html).
+ * not_found_handling is "404-page": a miss serves the nearest 404.html with
+ * HTTP 404. Known app prefixes are proxied to the app shell instead.
+ */
+import { localeHref, type LangCode } from '../i18n/languages';
+import { extensions } from '../data/extensions';
+import { getCopy } from '../i18n/copy';
+
+interface Props {
+  locale: LangCode;
+}
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+const c = copy.notFound;
+---
+
+<section class="section">
+  <div class="container container-narrow">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.title}</h1>
+    <p>{c.body}</p>
+
+    <p class="actions">
+      <a class="btn btn-primary" href={localeHref(locale, '/')}>{c.backHome}</a>
+      <a class="btn btn-ghost" href={localeHref(locale, '/extensions/')}>
+        {c.seeInside}
+      </a>
+    </p>
+
+    <p class="or">{c.or}</p>
+    <div class="rail">
+      {
+        extensions.map((e) => (
+          <a class="rail-chip" href={localeHref(locale, `/extensions/${e.slug}/`)}>
+            <span aria-hidden="true">{e.emoji}</span> {copy.modules[e.id].plain}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .actions {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin: var(--space-4) 0;
+  }
+  .or {
+    margin-top: var(--space-5);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .rail {
+    justify-content: flex-start;
+  }
+</style>

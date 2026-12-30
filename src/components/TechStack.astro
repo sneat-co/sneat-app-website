@@ -1,0 +1,25 @@
+---
+import { localeHref, type LangCode } from '../i18n/languages';
+interface Props { locale: LangCode }
+const { locale } = Astro.props;
+const ru = locale === 'ru';
+const home = localeHref(locale, '/');
+---
+<article class="tech-stack container container-narrow">
+  <nav class="breadcrumb" aria-label={ru ? 'Навигационная цепочка' : 'Breadcrumb'}><a href={home}>Sneat App</a> / <span aria-current="page">{ru ? 'Технологии' : 'Tech stack'}</span></nav>
+  <p class="eyebrow">{ru ? 'Как это собрано' : 'How it is built'}</p>
+  <h1>{ru ? 'Технологии Sneat App' : 'The tech behind Sneat App'}</h1>
+  <p class="lede">{ru ? 'Технологический стек — инструменты, из которых собраны сайт и приложение. Sneat App помогает хранить вместе людей, планы, деньги и вещи, о которых приходится помнить каждый день.' : 'A tech stack is the set of tools used to build and deliver a product. Sneat App helps keep the people, plans, money and things of everyday life together.'}</p>
+  <section><h2>{ru ? 'Этот сайт' : 'This website'}</h2><p>{ru ? <Fragment>Публичные страницы созданы на Astro 7. Они публикуются как статические файлы через Cloudflare Workers, отдельно от приложения. Исходный код открыт на <a href="https://github.com/sneat-co/sneat-app-website">GitHub</a>. Отдельные адреса страниц, включая этот, открываются как настоящие HTML-документы.</Fragment> : <Fragment>Astro 7 builds these public pages. They are published as static files through Cloudflare Workers, separately from the app. The source is open on <a href="https://github.com/sneat-co/sneat-app-website">GitHub</a>. Each page address, including this one, serves a real HTML document.</Fragment>}</p></section>
+  <section><h2>{ru ? 'Приложение' : 'The product'}</h2><p>{ru ? 'Интерфейс Sneat App написан на Angular и Ionic, а общие возможности собраны в пакетах @sneat/*. Это позволяет соединять календарь, списки и другие части повседневной жизни в одном пространстве.' : 'The Sneat App interface uses Angular and Ionic, with shared behavior in @sneat/* packages. That lets calendars, lists and other everyday pieces work within the same space.'}</p></section>
+  <section><h2>{ru ? 'Наши инструменты здесь' : 'Our tools used here'}</h2><p>{ru ? 'Сервисы Sneat Co. на Go используют DALgo для доступа к данным. DALgo находится за серверными операциями; сам этот информационный сайт не обращается к нему при показе страницы.' : 'Sneat Co. Go services use DALgo for data access. DALgo supports server operations behind the app while this public page is served as a static document.'} <a href="https://dalgo.io/">DALgo ↗</a></p></section>
+  <section><h2>{ru ? 'Связанные проекты' : 'Related projects'}</h2><p>{ru ? 'Sneat App — часть экосистемы Sneat Co. О технологиях компании и её других продуктах подробнее рассказано на сайте Sneat Co.' : 'Sneat App is part of the Sneat Co. ecosystem. The company stack and other products are described at Sneat Co.'} <a href="https://sneat.co/about/tech-stack/">{ru ? 'Технологии Sneat Co.' : 'Sneat Co. tech stack'} ↗</a></p></section>
+</article>
+<style>
+  .tech-stack { padding-block: var(--space-5) var(--space-6); }
+  .tech-stack .breadcrumb { margin-bottom: var(--space-4); }
+  .tech-stack h1 { margin-bottom: var(--space-3); }
+  .tech-stack .lede { font-size: 1.2rem; line-height: 1.7; margin-bottom: var(--space-5); }
+  .tech-stack section { border-top: 1px solid var(--color-border); padding-block: var(--space-3); }
+  .tech-stack section p { max-width: 70ch; margin: 0; }
+</style>

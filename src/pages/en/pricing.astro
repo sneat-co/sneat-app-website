@@ -1,0 +1,15 @@
+---
+/**
+ * Pricing, English. Structure: ../../components/Pricing.astro;
+ * words: ../../i18n/copy/en.ts (pricingPage); figures: ../../data/pricing.ts.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Pricing from '../../components/Pricing.astro';
+import { getCopy } from '../../i18n/copy';
+
+const c = getCopy('en').pricingPage;
+---
+
+<BaseLayout locale="en" title={c.seoTitle} description={c.seoDescription}>
+  <Pricing locale="en" />
+</BaseLayout>

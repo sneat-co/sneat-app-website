@@ -1,0 +1,57 @@
+---
+/**
+ * One page per extension, Russian. Structure + words:
+ * ../../../components/ExtDetail.astro and ../../../i18n/copy/ru.ts.
+ */
+import type { GetStaticPaths } from 'astro';
+
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ExtDetail from '../../../components/ExtDetail.astro';
+import { extensions, type Extension } from '../../../data/extensions';
+import { SITE } from '../../../config';
+import { getCopy } from '../../../i18n/copy';
+
+export const getStaticPaths = (() =>
+  extensions.map((e) => ({
+    params: { slug: e.slug },
+    props: { ext: e },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  ext: Extension;
+}
+const { ext } = Astro.props;
+
+const copy = getCopy('ru');
+const m = copy.modules[ext.id];
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/ru/` },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: copy.extDetail.breadcrumbInside,
+      item: `${SITE.url}/ru/extensions/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: m.plain,
+      item: `${SITE.url}/ru/extensions/${ext.slug}/`,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  locale="ru"
+  title={m.seoTitle}
+  description={m.seoDescription}
+  image={`/og/${ext.slug}.jpg`}
+  jsonld={jsonld}
+>
+  <ExtDetail locale="ru" ext={ext} />
+</BaseLayout>

@@ -1,0 +1,167 @@
+---
+/**
+ * Pricing, any locale. Structure only; words come from i18n/copy/<locale>.ts
+ * (pricingPage), and every figure in those words from data/pricing.ts.
+ * One plan per family, no free plan, same price for
+ * everyone; an early adopter lifetime deal for the first 500.
+ */
+import PhotoHero from './PhotoHero.astro';
+import { SITE } from '../config';
+import { localeHref, type LangCode } from '../i18n/languages';
+import { getCopy } from '../i18n/copy';
+import heroPhoto from '../assets/illustrations/app-pricing.webp';
+
+interface Props {
+  locale: LangCode;
+}
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+const c = copy.pricingPage;
+---
+
+<PhotoHero compact photo={{ src: heroPhoto, alt: c.heroAlt }}>
+  <p class="breadcrumb">
+    <a href={localeHref(locale, '/')}>{copy.breadcrumbHome}</a> / {c.breadcrumb}
+  </p>
+  <h1>{c.title}</h1>
+  <p class="lede">{c.lede}</p>
+</PhotoHero>
+
+<section class="section" aria-labelledby="plans-h">
+  <div class="container">
+    <div class="section-head center">
+      <h2 id="plans-h">{c.plansHeading}</h2>
+      <p class="vat-note">{c.vatNote}</p>
+    </div>
+    <div class="grid grid-2 plans">
+      {
+        c.plans.map((p) => (
+          <div class={`card plan${p.featured ? ' plan-featured' : ''}`}>
+            <h3>{p.name}</h3>
+            <p class="price">
+              {p.price} <span>{p.per}</span>
+            </p>
+            <p class="lead">{p.note}</p>
+            <a
+              class={`btn ${p.featured ? 'btn-primary' : 'btn-ghost'}`}
+              href={SITE.appUrl}
+              aria-label={`${p.cta}: ${p.name}`}
+            >
+              {p.cta}
+            </a>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="card plan plans-wide" id="lifetime">
+      <h3>{c.lifetime.name}</h3>
+      <p class="price">
+        {c.lifetime.price} <span>{c.lifetime.per}</span>
+      </p>
+      <p class="lead">{c.lifetime.note}</p>
+      <a class="btn btn-ghost" href={SITE.appUrl}>{c.lifetime.cta}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight" aria-labelledby="included-h">
+  <div class="container">
+    <div class="card plans-wide">
+      <h2 id="included-h" class="included-h">{c.includedHeading}</h2>
+      <ul class="included">{c.included.map((i) => <li>{i}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint" aria-labelledby="questions-h">
+  <div class="container container-narrow">
+    <div class="section-head">
+      <h2 id="questions-h">{c.questionsHeading}</h2>
+    </div>
+    <dl class="qa">
+      {
+        c.questions.map((item) => (
+          <div class="qa-item">
+            <dt>{item.q}</dt>
+            <dd>{item.a}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .plans,
+  .plans-wide {
+    max-width: 860px;
+    margin-inline: auto;
+  }
+  .plans-wide {
+    margin-top: var(--space-4);
+  }
+  .section-tight {
+    padding-top: 0;
+  }
+  .included-h {
+    font-size: 1.3rem;
+  }
+  .plan {
+    /* Clear the sticky header when the hero links to #lifetime. */
+    scroll-margin-top: 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .plan-featured {
+    border-color: var(--color-accent);
+  }
+  .price {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--color-text);
+    margin: 0;
+  }
+  .price span {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+  .plan .btn {
+    margin-top: auto;
+  }
+  .included {
+    margin: 0.75rem 0 0;
+    padding-left: 1.2em;
+    color: var(--color-text-muted);
+  }
+  .included li + li {
+    margin-top: 0.4rem;
+  }
+  .qa {
+    margin: 0;
+  }
+  .qa-item {
+    border-top: 1px solid var(--color-border);
+    padding-block: var(--space-3);
+  }
+  .qa-item:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+  .qa dt {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+  .qa dd {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+</style>

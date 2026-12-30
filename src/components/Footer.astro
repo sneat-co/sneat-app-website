@@ -1,0 +1,80 @@
+---
+/**
+ * The "pieces" column is generated from the extension data rather than listed
+ * per locale, so shipping a new module never means editing a footer list in N
+ * languages. Its labels come from copy.modules — human names, not codenames:
+ * a footer is for finding, not branding.
+ */
+import { extensions } from '../data/extensions';
+import { SITE } from '../config';
+import { localeHref, type LangCode } from '../i18n/languages';
+import type { Copy } from '../i18n/copy';
+
+interface Props {
+  locale: LangCode;
+  copy: Copy;
+}
+const { locale, copy } = Astro.props;
+
+// Evaluated at build time (static output), so it refreshes on each deploy.
+const year = new Date().getFullYear();
+
+const pieces = extensions.map((e) => ({
+  label: `${e.emoji} ${copy.modules[e.id].plain}`,
+  href: localeHref(locale, `/extensions/${e.slug}/`),
+}));
+
+const groups = [
+  copy.footer.main,
+  { title: copy.footer.piecesTitle, links: pieces },
+  copy.footer.about,
+];
+
+const isExternal = (href: string) => href.startsWith('http');
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href={localeHref(locale, '/')} class="brand">
+          {SITE.brand}<span class="tld">.app</span>
+        </a>
+        <p class="footer-blurb">{copy.site.tagline}</p>
+      </div>
+
+      {
+        groups.map((group) => (
+          <div>
+            <h4>{group.title}</h4>
+            <ul>
+              {group.links.map((l) => (
+                <li>
+                  <a
+                    href={l.href}
+                    {...(isExternal(l.href)
+                      ? { target: '_blank', rel: 'noopener' }
+                      : {})}
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="footer-bottom">
+      <span>
+        © {year} <a href={SITE.companyUrl}>{copy.footer.copyright}</a>
+      </span>
+      <span>
+        {copy.footer.ecosystem.before}<a href={SITE.productsUrl}
+          >{copy.footer.ecosystem.link}</a
+        >{copy.footer.ecosystem.after}
+      </span>
+    </div>
+  </div>
+</footer>

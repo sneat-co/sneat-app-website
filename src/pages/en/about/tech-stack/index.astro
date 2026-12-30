@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import TechStack from '../../../../components/TechStack.astro';
+const canonical = 'https://sneat.app/en/about/tech-stack/';
+const jsonld = {'@context':'https://schema.org','@graph':[
+  {'@type':'AboutPage','@id':`${canonical}#webpage`,url:canonical,name:'The tech behind Sneat App',inLanguage:'en'},
+  {'@type':'BreadcrumbList',itemListElement:[
+    {'@type':'ListItem',position:1,name:'Sneat App',item:'https://sneat.app/'},
+    {'@type':'ListItem',position:2,name:'Tech stack',item:canonical},
+  ]},
+]};
+---
+<BaseLayout locale="en" title="The tech behind Sneat App" description="See how Sneat App combines an Astro website, Angular and Ionic app, shared packages, and DALgo backed Go services for everyday life." jsonld={jsonld}>
+  <TechStack locale="en" />
+</BaseLayout>

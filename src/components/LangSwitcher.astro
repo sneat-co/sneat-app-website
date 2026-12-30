@@ -1,0 +1,224 @@
+---
+/**
+ * Header language menu — the same component as sneat.family's, on sneat.app's tokens and languages.
+ *
+ *  - Native-language labels, never flag emoji. Flags mark countries, not
+ *    languages; Windows doesn't render them; screen readers mangle them.
+ *    Rationale in full at the top of ../i18n/languages.ts.
+ *  - Every other language is a real <a hreflang> in the DOM, always: Googlebot
+ *    discovers hreflang alternates from DOM links, so a JS-built list would be
+ *    invisible to it. The current language is text, not a link.
+ *  - WAI-ARIA disclosure pattern (a button that shows a list of links), not a
+ *    menu: no menu roles, so no arrow-key contract to honour. Click or tap
+ *    toggles it; Escape or a tap outside closes it and keeps focus on the
+ *    button; tabbing past it does not open it. The old hover-to-open menu did
+ *    nothing on touch screens.
+ *  - Without JS it still opens on hover and focus (the scripting: none query).
+ *
+ * Placement (Nav.astro): immediately before the theme button and the "Open
+ * the app" CTA, which keeps the strongest, rightmost slot.
+ */
+import { langs, localeHref, langByCode, type LangCode } from '../i18n/languages';
+
+interface Props {
+  locale: LangCode;
+  /** Locale-independent route, so switching keeps you on the same page. */
+  route: string;
+  /** Localised "Language" — read before the current language's name. */
+  label: string;
+}
+const { locale, route, label } = Astro.props;
+const current = langByCode(locale);
+---
+
+<div class="lang">
+  <button type="button" class="lang-trigger" aria-expanded="false" aria-controls="lang-list">
+    <svg class="lang-globe" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+      <circle cx="8" cy="8" r="6.4" />
+      <ellipse cx="8" cy="8" rx="2.7" ry="6.4" />
+      <path d="M1.9 5.8h12.2M1.9 10.2h12.2" stroke-linecap="round" />
+    </svg>
+    <span class="visually-hidden">{label}: </span>
+    {/* Native label where it fits; 2-letter badge on phones. Never a lone globe. */}
+    <span class="lang-label" lang={current.tag}>{current.label}</span>
+    <span class="lang-badge" aria-hidden="true">{current.short}</span>
+    <svg class="lang-caret" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true">
+      <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <ul class="lang-list" id="lang-list">
+    {
+      langs.map((l) => (
+        <li>
+          {l.code === locale ? (
+            <span class="lang-item is-active" lang={l.tag} aria-current="page">
+              {l.label}
+            </span>
+          ) : (
+            <a class="lang-item" href={localeHref(l.code, route)} hreflang={l.tag} lang={l.tag}>
+              {l.label}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .lang {
+    position: relative;
+    flex: none;
+  }
+  .lang-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .lang-trigger:hover {
+    background: var(--color-bg-2);
+  }
+  .lang-globe,
+  .lang-caret {
+    color: var(--color-text-muted);
+    flex: none;
+  }
+  .lang-caret {
+    transition: transform 0.18s ease;
+  }
+  .lang:global(.is-open) .lang-caret {
+    transform: rotate(180deg);
+  }
+  .lang-badge {
+    display: none;
+    letter-spacing: 0.04em;
+  }
+
+  .lang-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 12rem;
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    z-index: 60;
+    transition:
+      opacity 0.16s ease,
+      transform 0.16s ease,
+      visibility 0s linear 0.16s;
+  }
+  .lang:global(.is-open) .lang-list {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.16s ease,
+      transform 0.16s ease,
+      visibility 0s linear 0s;
+  }
+  @media (scripting: none) {
+    .lang:hover .lang-list,
+    .lang:focus-within .lang-list {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: none;
+    }
+    .lang:hover .lang-caret,
+    .lang:focus-within .lang-caret {
+      transform: rotate(180deg);
+    }
+  }
+  .lang-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    color: var(--color-text);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  a.lang-item:hover {
+    background: var(--color-bg-2);
+    text-decoration: none;
+  }
+  .lang-item.is-active {
+    background: var(--color-bg-2);
+  }
+  .lang-item.is-active::after {
+    content: '✓';
+    content: '✓' / '';
+    color: var(--color-accent-strong);
+  }
+
+  @media (max-width: 620px) {
+    .lang-trigger {
+      padding: 0 10px;
+      gap: 4px;
+    }
+    /* Visually hidden, not display:none, so screen readers still hear the language name. */
+    .lang-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .lang-badge {
+      display: inline;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lang-caret,
+    .lang-list {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.lang').forEach((root) => {
+    const trigger = root.querySelector<HTMLButtonElement>('.lang-trigger');
+    if (!trigger) return;
+    const set = (open: boolean) => {
+      root.classList.toggle('is-open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+    };
+    trigger.addEventListener('click', () => set(!root.classList.contains('is-open')));
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !root.classList.contains('is-open')) return;
+      set(false);
+      trigger.focus();
+    });
+    // pointerdown, not click: iOS Safari fires no click on taps on plain page background.
+    document.addEventListener('pointerdown', (e) => {
+      if (!root.contains(e.target as Node)) set(false);
+    });
+    root.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && !root.contains(next)) set(false);
+    });
+  });
+</script>

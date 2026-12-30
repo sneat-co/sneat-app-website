@@ -1,0 +1,30 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+const { title, description } = Astro.props.frontmatter;
+---
+
+<BaseLayout locale="en" title={title} description={description} localized={false}>
+  <section class="section">
+    <article class="container container-narrow instructions">
+      <slot />
+    </article>
+  </section>
+</BaseLayout>
+
+<style>
+  .instructions :global(h1) { margin-bottom: var(--space-3); }
+  .instructions :global(h2) { margin-top: var(--space-5); }
+  .instructions :global(h3) { margin-top: var(--space-3); }
+  .instructions :global(li) { margin-bottom: 0.55rem; color: var(--color-text-muted); }
+  .instructions :global(pre) {
+    overflow-x: auto;
+    padding: var(--space-2);
+    border-radius: var(--sa-radius-sm);
+    background: var(--sa-code-bg);
+    color: var(--sa-code-ink);
+    font: 0.84rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>
