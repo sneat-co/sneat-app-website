@@ -40,6 +40,14 @@ test('_redirects folds duplicate home addresses into / and never catches everyth
     assert.deepEqual(rows.find(([from]) => from === p), [p, '/', '301']);
   }
   assert.ok(rows.every(([, , status]) => status === '301'));
+  // Cloudflare does not try patterns in file order: fixed addresses come first,
+  // and no pattern may cover another rule.
+  const patterns = rows.map(([from]) => from).filter((from) => from.includes('*'));
+  assert.deepEqual(rows.slice(-patterns.length).map(([from]) => from), patterns);
+  for (const pattern of patterns) {
+    const covered = rows.filter(([from]) => from !== pattern && from.startsWith(pattern.slice(0, -1)));
+    assert.deepEqual(covered, [], pattern);
+  }
   assert.ok(rows.filter(([from]) => from.includes('*')).every(([from]) => from.startsWith('/pwa/')));
   // Fixed text up to the second slash, or the target can become //other.example.
   for (const [from, to] of rows) {
