@@ -246,13 +246,27 @@ for (const [path, target] of [
   check(res.status === 301 && to === `https://sneat.ai/install/${target}`, `GET ${path} → ${res.status} ${to}`);
 }
 
-// Never redirect to another site through an old app address.
-{
-  const { res } = await get('/pwa//example.com', 'manual');
+// Old app addresses open the app, and never another site.
+const sameSite = (url) => ['sneat.app', new URL(base).hostname].includes(url.hostname);
+for (const path of [
+  '/pwa//example.com',
+  '/pwa///example.com/x',
+  '/pwa/%2Fexample.com',
+  '/pwa/%5Cexample.com',
+  '/pwa/:splat//example.com',
+  "/pwa/$'/example.com",
+  '/pwa/my//example.com',
+  '/pwa/my/:splat//example.com',
+]) {
+  const { res } = await get(path, 'manual');
+  const to = new URL(res.headers.get('location') ?? '/', base + path);
+  check(sameSite(to), `${path} leaves the site for ${to}`);
+}
+for (const [path, target] of [['/pwa', '/'], ['/pwa/', '/'], ['/pwa/my', '/my'], ['/pwa/space/family/x', '/space/family/x'], ['/pwa/no-such-page', '/']]) {
+  const { res } = await get(path, 'manual');
   const location = res.headers.get('location');
   const to = new URL(location ?? '/', base);
-  check(res.status === 301 && location, `/pwa//example.com → ${res.status}, want 301`);
-  check(['sneat.app', new URL(base).hostname].includes(to.hostname), `/pwa//example.com leaves the site for ${to}`);
+  check(res.status === 301 && location && sameSite(to) && to.pathname === target, `${path} → ${res.status} ${location}, want ${target}`);
 }
 
 // The app owns /chat*; this page must not be swallowed by it.

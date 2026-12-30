@@ -40,7 +40,11 @@ test('_redirects folds duplicate home addresses into / and never catches everyth
     assert.deepEqual(rows.find(([from]) => from === p), [p, '/', '301']);
   }
   assert.ok(rows.every(([, , status]) => status === '301'));
-  assert.deepEqual(rows.filter(([from]) => from.includes('*')).map(([from]) => from), ['/pwa/*']);
+  assert.ok(rows.filter(([from]) => from.includes('*')).every(([from]) => from.startsWith('/pwa/')));
+  // Fixed text up to the second slash, or the target can become //other.example.
+  for (const [from, to] of rows) {
+    assert.match(to, /^(https:\/\/sneat\.ai\/|\/$|\/[a-z][a-z-]*(\/|$))/, from);
+  }
 });
 
 test('robots.txt allows every crawler', () => {
