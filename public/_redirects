@@ -4,51 +4,16 @@
 # App addresses (/login, /spaces, ...) never arrive here: zone routes send them
 # to the app's own Worker first. /__/* (sign-in) has its own Worker too.
 #
-# Rules are first-match and run before files, so never add a splat that could
-# shadow a page.
+# Rules run before files, so never add a splat that could shadow a page.
+#
+# Order: fixed addresses first, then splats. After the first splat, Cloudflare
+# treats every rule as a pattern, and it does not try patterns in file order
+# (wrangler dev does). So no two patterns here may match the same address.
 
 # The home page has one public address: /
 /landing        /                                     301
 /en             /                                     301
 /en/            /                                     301
-# Old app addresses. Every target starts with fixed text: one that starts with
-# a wildcard or placeholder can be turned into //other.example, another site.
-/pwa            /                                     301
-/pwa/login                       /login                           301
-/pwa/login/*                     /login/:splat                    301
-/pwa/sign-in-from-email-link     /sign-in-from-email-link         301
-/pwa/sign-in-from-email-link/*   /sign-in-from-email-link/:splat  301
-/pwa/sso                         /sso                             301
-/pwa/sso/*                       /sso/:splat                      301
-/pwa/spaces                      /spaces                          301
-/pwa/spaces/*                    /spaces/:splat                   301
-/pwa/space                       /space                           301
-/pwa/space/*                     /space/:splat                    301
-/pwa/main                        /main                            301
-/pwa/main/*                      /main/:splat                     301
-/pwa/chat                        /chat                            301
-/pwa/chat/*                      /chat/:splat                     301
-/pwa/telegram                    /telegram                        301
-/pwa/telegram/*                  /telegram/:splat                 301
-/pwa/my                          /my                              301
-/pwa/my/*                        /my/:splat                       301
-/pwa/join                        /join                            301
-/pwa/join/*                      /join/:splat                     301
-/pwa/payment-offer               /payment-offer                   301
-/pwa/payment-offer/*             /payment-offer/:splat            301
-/pwa/github                      /github                          301
-/pwa/github/*                    /github/:splat                   301
-/pwa/communes                    /communes                        301
-/pwa/communes/*                  /communes/:splat                 301
-/pwa/signed-out                  /signed-out                      301
-/pwa/signed-out/*                /signed-out/:splat               301
-/pwa/new-family                  /new-family                      301
-/pwa/new-family/*                /new-family/:splat               301
-/pwa/start-bill                  /start-bill                      301
-/pwa/start-bill/*                /start-bill/:splat               301
-/pwa/start-split                 /start-split                     301
-/pwa/start-split/*               /start-split/:splat              301
-/pwa/*          /                                     301
 # Unprefixed pages go to the English copy.
 /privacy        /en/privacy/                          301
 /privacy/       /en/privacy/                          301
@@ -63,3 +28,42 @@
 /install/get-cli       https://sneat.ai/install/get-cli      301
 /install.ps1           https://sneat.ai/install/get-cli.ps1  301
 /install/get-cli.ps1   https://sneat.ai/install/get-cli.ps1  301
+
+# Old app addresses. Every target starts with fixed text: one that starts with
+# a wildcard or placeholder can be turned into //other.example, another site.
+/pwa            /                                     301
+/pwa/login                       /login                           301
+/pwa/sign-in-from-email-link     /sign-in-from-email-link         301
+/pwa/sso                         /sso                             301
+/pwa/spaces                      /spaces                          301
+/pwa/space                       /space                           301
+/pwa/main                        /main                            301
+/pwa/chat                        /chat                            301
+/pwa/telegram                    /telegram                        301
+/pwa/my                          /my                              301
+/pwa/join                        /join                            301
+/pwa/payment-offer               /payment-offer                   301
+/pwa/github                      /github                          301
+/pwa/communes                    /communes                        301
+/pwa/signed-out                  /signed-out                      301
+/pwa/new-family                  /new-family                      301
+/pwa/start-bill                  /start-bill                      301
+/pwa/start-split                 /start-split                     301
+/pwa/                            /                                301
+/pwa/login/*                     /login/:splat                    301
+/pwa/sign-in-from-email-link/*   /sign-in-from-email-link/:splat  301
+/pwa/sso/*                       /sso/:splat                      301
+/pwa/spaces/*                    /spaces/:splat                   301
+/pwa/space/*                     /space/:splat                    301
+/pwa/main/*                      /main/:splat                     301
+/pwa/chat/*                      /chat/:splat                     301
+/pwa/telegram/*                  /telegram/:splat                 301
+/pwa/my/*                        /my/:splat                       301
+/pwa/join/*                      /join/:splat                     301
+/pwa/payment-offer/*             /payment-offer/:splat            301
+/pwa/github/*                    /github/:splat                   301
+/pwa/communes/*                  /communes/:splat                 301
+/pwa/signed-out/*                /signed-out/:splat               301
+/pwa/new-family/*                /new-family/:splat               301
+/pwa/start-bill/*                /start-bill/:splat               301
+/pwa/start-split/*               /start-split/:splat              301

@@ -262,7 +262,7 @@ for (const path of [
   const to = new URL(res.headers.get('location') ?? '/', base + path);
   check(sameSite(to), `${path} leaves the site for ${to}`);
 }
-for (const [path, target] of [['/pwa', '/'], ['/pwa/', '/'], ['/pwa/my', '/my'], ['/pwa/space/family/x', '/space/family/x'], ['/pwa/no-such-page', '/']]) {
+for (const [path, target] of [['/pwa', '/'], ['/pwa/', '/'], ['/pwa/my', '/my'], ['/pwa/space/family/x', '/space/family/x'], ['/pwa/start-split', '/start-split']]) {
   const { res } = await get(path, 'manual');
   const location = res.headers.get('location');
   const to = new URL(location ?? '/', base);
